@@ -96,7 +96,7 @@ export default createSchema({
           type: 'string',
         },
         {
-          name: 'main-picture',
+          name: 'mainPicture',
           title: 'Main Picture',
           type: 'image',
           options: {
