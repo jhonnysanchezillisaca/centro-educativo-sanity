@@ -80,5 +80,31 @@ export default createSchema({
         },
       ],
     },
+    {
+      name: 'homePage',
+      type: 'document',
+      title: 'Home page',
+      fields: [
+        {
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+        },
+        {
+          name: 'subtitle',
+          title: 'Subtitle',
+          type: 'string',
+        },
+        {
+          name: 'main-picture',
+          title: 'Main Picture',
+          type: 'image',
+          options: {
+            hotspot: true,
+          }
+        },
+      ]
+    },
+
   ]),
 })
