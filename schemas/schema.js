@@ -96,8 +96,8 @@ export default createSchema({
           type: 'string',
         },
         {
-          name: 'mainPicture',
-          title: 'Main Picture',
+          name: 'mainImage',
+          title: 'Main Image',
           type: 'image',
           options: {
             hotspot: true,
