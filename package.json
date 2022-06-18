@@ -15,19 +15,19 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/base": "^2.21.9",
-    "@sanity/core": "^2.21.8",
-    "@sanity/default-layout": "^2.21.9",
-    "@sanity/default-login": "^2.21.9",
-    "@sanity/desk-tool": "^2.21.9",
-    "@sanity/production-preview": "^2.15.0",
-    "@sanity/vision": "^2.21.9",
+    "@sanity/base": "^2.30.1",
+    "@sanity/core": "^2.30.1",
+    "@sanity/default-layout": "^2.30.1",
+    "@sanity/default-login": "^2.30.1",
+    "@sanity/desk-tool": "^2.30.1",
+    "@sanity/production-preview": "^2.29.3",
+    "@sanity/vision": "^2.30.1",
     "prop-types": "^15.7",
     "react": "^17.0",
     "react-dom": "^17.0",
     "styled-components": "^5.2.0"
   },
   "devDependencies": {
-    "@sanity/cli": "^2.21.7"
+    "@sanity/cli": "^2.30.0"
   }
 }
