@@ -71,6 +71,17 @@ export const homePageSchema = {
         type: 'image',
       },
       {
+        name: 'section2Content4',
+        title: 'Section 2 content 4',
+        type: 'array',
+        of: [{ type: 'block' }],
+      },
+      {
+        name: 'section2Image4',
+        title: 'Section 2 image 4',
+        type: 'image',
+      },
+      {
         name: 'section3Title',
         title: 'Section 3 title',
         type: 'string',
