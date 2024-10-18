@@ -119,5 +119,10 @@ export const homePageSchema = {
         type: 'array',
         of: [{ type: 'block' }],
       },
+      {
+        name: 'moreStoriesTitle',
+        title: 'Title to show in the more stories section',
+        type: 'string',
+      },
     ]
   }
