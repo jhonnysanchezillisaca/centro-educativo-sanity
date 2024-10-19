@@ -94,6 +94,11 @@ export default createSchema({
           type: 'string',
         },
         {
+          name: 'subtitle',
+          title: 'Subtitle',
+          type: 'string',
+        },
+        {
           name: 'slug',
           title: 'Slug',
           type: 'slug',
@@ -102,15 +107,16 @@ export default createSchema({
           },
         },
         {
-          name: 'content',
-          title: 'Content',
+          name: 'excerpt',
+          title: 'Excerpt',
           type: 'array',
           of: [{ type: 'block' }],
         },
         {
-          name: 'excerpt',
-          title: 'Excerpt',
-          type: 'string',
+          name: 'content',
+          title: 'Content',
+          type: 'array',
+          of: [{ type: 'block' }],
         },
         {
           name: 'coverImage',

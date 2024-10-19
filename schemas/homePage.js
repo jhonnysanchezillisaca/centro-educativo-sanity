@@ -38,72 +38,13 @@ export const homePageSchema = {
       type: 'string',
     },
     {
-      name: 'section2Content1Activity',
-      title: 'Activity 1',
-      type: 'reference',
-      to: [{ type: 'activity' }],
-    },
-    {
-      name: 'section2Content1',
-      title: 'Section 2 content 1',
+      name: 'section2Activities',
+      title: 'Activities',
       type: 'array',
-      of: [{ type: 'block' }],
-    },
-    {
-      name: 'section2Image1',
-      title: 'Section 2 image 1',
-      type: 'image',
-    },
-    {
-      name: 'section2Content2Activity',
-      title: 'Activity 2',
-      type: 'reference',
-      to: [{ type: 'activity' }],
-    },
-    {
-      name: 'section2Content2',
-      title: 'Section 2 content 2',
-      type: 'array',
-      of: [{ type: 'block' }],
-    },
-    {
-      name: 'section2Image2',
-      title: 'Section 2 image 2',
-      type: 'image',
-    },
-    {
-      name: 'section2Content3Activity',
-      title: 'Activity 3',
-      type: 'reference',
-      to: [{ type: 'activity' }],
-    },
-    {
-      name: 'section2Content3',
-      title: 'Section 2 content 3',
-      type: 'array',
-      of: [{ type: 'block' }],
-    },
-    {
-      name: 'section2Image3',
-      title: 'Section 2 image 3',
-      type: 'image',
-    },
-    {
-      name: 'section2Content4Activity',
-      title: 'Activity 4',
-      type: 'reference',
-      to: [{ type: 'activity' }],
-    },
-    {
-      name: 'section2Content4',
-      title: 'Section 2 content 4',
-      type: 'array',
-      of: [{ type: 'block' }],
-    },
-    {
-      name: 'section2Image4',
-      title: 'Section 2 image 4',
-      type: 'image',
+      of: [{
+        type: 'reference',
+        to: [{ type: 'activity' }],
+      }],
     },
     {
       name: 'section3Title',
