@@ -1,12 +1,12 @@
 import Link from 'next/link'
 
-export default function Header({title}) {
+export default function Header({ title = 'Centro educativo' }) {
   return (
-    <h2 className="text-2xl md:text-4xl font-bold tracking-tight md:tracking-tighter leading-tight mb-20 mt-8">
-      <Link href="/">
-        <a className="hover:underline">{title}</a>
+    <div className="mb-20 mt-8 text-2xl font-bold leading-tight tracking-tight md:text-4xl md:tracking-tighter">
+      <Link href="/" className="hover:underline">
+        {title || 'Centro educativo'}
       </Link>
       .
-    </h2>
+    </div>
   )
 }

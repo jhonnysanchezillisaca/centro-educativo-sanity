@@ -1,3 +1,5 @@
+@reference "../styles/index.css";
+
 .markdown {
   @apply text-lg leading-relaxed;
 }
@@ -14,25 +16,29 @@
 }
 
 .markdown h1 {
-  @apply text-4xl font-semibold mt-8 mb-4 leading-snug;
+  @apply mt-8 mb-4 text-4xl leading-snug font-semibold;
 }
 
 .markdown h2 {
-  @apply text-3xl font-semibold mt-8 mb-4 leading-snug;
+  @apply mt-8 mb-4 text-3xl leading-snug font-semibold;
 }
 
 .markdown h3 {
-  @apply text-2xl mt-8 mb-4 leading-snug;
+  @apply mt-8 mb-4 text-2xl leading-snug;
 }
 
-.markdown h3 {
-  @apply text-xl mt-8 mb-4 leading-snug;
+.markdown h4 {
+  @apply mt-8 mb-4 text-xl leading-snug;
 }
 
 .markdown ul {
-  @apply list-disc ml-12 space-y-2
+  @apply ml-12 list-disc space-y-2;
+}
+
+.markdown ol {
+  @apply ml-12 list-decimal space-y-2;
 }
 
 .markdown a {
-  @apply underline
+  @apply underline;
 }

@@ -1,6 +1,11 @@
 import Head from 'next/head'
+import { urlForImage } from '../lib/sanity'
 
-export default function Meta() {
+export default function Meta({ ogImage }) {
+  const socialImage = ogImage
+    ? urlForImage(ogImage).width(1200).height(630).fit('crop').url()
+    : null
+
   return (
     <Head>
       <link
@@ -24,13 +29,15 @@ export default function Meta() {
       <link rel="shortcut icon" href="/favicon/favicon.ico" />
       <meta name="msapplication-TileColor" content="#000000" />
       <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
-      <meta name="theme-color" content="#000" />
-      <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
+      <meta name="theme-color" content="#000000" />
       <meta
         name="description"
-        content={`Web del Institut Bahá'í al sud de Sabadell`}
+        content="Web del Institut Bahá'í al sud de Sabadell"
       />
-      <meta property="og:image" content="https://www.bahaisabadell.org/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fdlz5307s%2Fproduction%2F3136643c4e49b6f77c2538d083e6aaa461af3634-1702x630.png%3Frect%3D221%2C0%2C1260%2C630%26w%3D2000%26h%3D1000%26fit%3Dmax%26auto%3Dformat&w=2048&q=90" key="ogImage" />
+      <meta property="og:locale" content="ca_ES" />
+      {socialImage && (
+        <meta key="ogImage" property="og:image" content={socialImage} />
+      )}
     </Head>
   )
 }

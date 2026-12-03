@@ -1,18 +1,16 @@
-import Alert from '../components/alert'
-import Notification from '../components/notification'
-import Footer from '../components/footer'
-import Meta from '../components/meta'
+import Alert from './alert'
+import Meta from './meta'
+import Notification from './notification'
 
-export default function Layout({ preview, notification, children }) {
+export default function Layout({ draftMode, notification, ogImage, children }) {
   return (
     <>
-      <Meta />
+      <Meta ogImage={ogImage} />
       <div className="min-h-screen">
-        <Alert preview={preview} />
-        <Notification content={notification?.content} url={notification?.url}  />
+        <Alert draftMode={draftMode} />
+        <Notification content={notification?.content} url={notification?.url} />
         <main>{children}</main>
       </div>
-      {/* <Footer /> */}
     </>
   )
 }

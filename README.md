@@ -1,120 +1,70 @@
-# Statically generated website using Next.js and Sanity
+# Centro educativo
 
+A Catalan educational centre website built with Next.js 16 (Pages Router), React 19, Tailwind CSS 4, and Sanity.
 
+## Requirements
 
-## How to use
+- Node.js 24 or newer (see `.nvmrc`)
+- A Sanity project and dataset
+- A separate Sanity Studio for managing content; the Studio is not contained in this repository
 
-```
-
-## Configuration
-
-### Step 1. Create an account and a project on Sanity
-
-First, [create an account on Sanity](https://sanity.io).
-
-After creating an account, install the Sanity cli from npm `npm i -g @sanity/cli`.
-
-### Step 2. Create a new Sanity project
-
-In a separate folder run `sanity init` to initialize a new studio project.
-
-This will be where we manage our data.
-
-When going through the init phase make sure to select **Yes** to the **Use the default dataset configuration** step and select **Clean project with no predefined schemas** for the **Select project template** step.
-
-### Step 3. Generate an API token
-
-Log into https://manage.sanity.io/ and choose the project you just created. Then from **Settings**, select **API**, then click **Add New Token** and create a token with the **Read** permission.
-
-### Step 4. Set up environment variables
-
-Copy the `.env.local.example` file in this directory to `.env.local` (which will be ignored by Git):
+## Setup
 
 ```bash
+nvm use
+npm ci
 cp .env.local.example .env.local
 ```
 
-Then set each variable on `.env.local`:
+Fill in `.env.local`:
 
-- `NEXT_PUBLIC_SANITY_PROJECT_ID` should be the `projectId` value from the `sanity.json` file created in step 2.
-- `NEXT_PUBLIC_SANITY_DATASET` should be the `dataset` value from the `sanity.json` file created in step 2 - defaults to `production` if not set.
-- `SANITY_API_TOKEN` should be the API token generated in the previous step.
-- `SANITY_PREVIEW_SECRET` can be any random string (but avoid spaces), like `MY_SECRET` - this is used for [Preview Mode](https://nextjs.org/docs/advanced-features/preview-mode).
+| Variable                        | Purpose                                                        |
+| ------------------------------- | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID used for content and images                  |
+| `NEXT_PUBLIC_SANITY_DATASET`    | Dataset name; defaults to `production` when omitted            |
+| `SANITY_API_TOKEN`              | Server-only read token used for draft previews                 |
+| `SANITY_PREVIEW_SECRET`         | Server-only secret shared with the Studio preview URL resolver |
 
-Your `.env.local` file should look like this:
-
-```bash
-NEXT_PUBLIC_SANITY_PROJECT_ID=...
-NEXT_PUBLIC_SANITY_DATASET=...
-SANITY_API_TOKEN=...
-SANITY_PREVIEW_SECRET=...
-```
-
-### Step 5. Prepare project for previewing
-
-Go to https://www.sanity.io/docs/preview-content-on-site and follow the three steps on that page. It should be done inside the studio project generated in Step 2.
-
-When you get to the second step about creating a file called `resolveProductionUrl.js`, copy the following instead:
-
-```js
-const previewSecret = 'MY_SECRET' // Copy the string you used for SANITY_PREVIEW_SECRET
-const projectUrl = 'http://localhost:3000'
-
-export default function resolveProductionUrl(document) {
-  return `${projectUrl}/api/preview?secret=${previewSecret}&slug=${document.slug.current}`
-}
-```
-
-### Step 6. Copy the schema file
-
-After initializing your Sanity studio project there should be a `schemas` folder.
-
-Replace the contents of `schema.js` in the Sanity studio project directory with [`./schemas/schema.js`](./schemas/schema.js) in this example directory. This will set up the schema we’ll use this for this example.
-
-### Step 7. Populate Content
-
-To add some content go to your Sanity studio project directory and run `sanity start`.
-
-After the project has started and you have navigated to the URL given in the terminal, select **Author** and create a new record.
-
-- You just need **1 Author record**.
-- Use dummy data for the text.
-- For the image, you can download one from [Unsplash](https://unsplash.com/).
-
-Next, select **Post** and create a new record.
-
-- We recommend creating at least **2 Post records**.
-- Use dummy data for the text.
-- You can write markdown for the **Content** field.
-- For the images, you can download ones from [Unsplash](https://unsplash.com/).
-- Pick the **Author** you created earlier.
-
-**Important:** For each post record, you need to click **Publish** after saving. If not, the post will be in the draft state.
-
-### Step 8. Run Next.js in development mode
+Then start the development server:
 
 ```bash
-npm install
 npm run dev
-
-# or
-
-yarn install
-yarn dev
 ```
 
-Your blog should be up and running on [http://localhost:3000](http://localhost:3000)! If it doesn't work, post on [GitHub discussions](https://github.com/vercel/next.js/discussions).
+Open http://localhost:3000. The token and preview secret must never use the `NEXT_PUBLIC_` prefix.
 
-### Step 9. Try preview mode
+## Commands
 
-On Sanity, go to one of the posts you've created and:
+```bash
+npm run dev           # Development server
+npm run lint          # ESLint
+npm run format        # Format files with Prettier
+npm run format:check  # Check formatting without writing
+npm run build         # Production build; fetches the live Sanity dataset
+npm start             # Serve the production build
+npm run check         # Lint, formatting check, and production build
+```
 
-- **Update the title**. For example, you can add `[Draft]` in front of the title.
-- As you edit the document it will be saved as a draft, but **DO NOT** click **Publish**. By doing this, the post will be in the draft state.
+## Content and rendering
 
-Now, if you go to the post page on localhost, you won't see the updated title. However, if you use the **Preview Mode**, you'll be able to see the change ([Documentation](https://nextjs.org/docs/advanced-features/preview-mode)).
+The frontend expects these Sanity document types:
 
-To view the preview, go to the post edit page on Sanity, click the three dots above the document and select **Open preview** ([see the instruction here](https://www.sanity.io/docs/preview-content-on-site))
+- `homePage`: home-page sections and selected activities
+- `post`: news/posts, rendered at `/posts/[slug]`
+- `activity`: activities, rendered at `/activitats/[slug]`
+- `notification`: optional site-wide notification
+- `author`: post author reference
 
-You should now be able to see the updated title. To exit Preview Mode, you can click on _"Click here to exit preview mode"_ at the top.
+GROQ projections live in `lib/queries.js`. Keep them aligned with the actual Studio schema. The checked-in `schemas/schema.js` is only a legacy starter reference and does not describe every document type used by the site.
 
+Pages use incremental static regeneration with a 60-second revalidation interval, and the Sanity API CDN is disabled so regenerations read from the origin. Dynamic routes use blocking fallback rendering and return a real 404 when a slug does not exist. A production build therefore needs network access and valid public Sanity configuration, but does not need the preview token or secret.
+
+## Draft Mode
+
+Copy `resolveProductionUrl.js` into the separate Studio and replace its preview secret and site URL placeholders. It sends editors through:
+
+```text
+/api/preview?secret=<secret>&slug=<document-slug>
+```
+
+The endpoint accepts both posts and activities, enables Next.js Draft Mode, and redirects to the correct route. Drafts are fetched on the server at request time; refresh the page to see newer edits. Use `/api/exit-preview` to leave Draft Mode.

@@ -1,17 +1,16 @@
-import Avatar from '../components/avatar'
-import Date from '../components/date'
-import CoverImage from '../components/cover-image'
-import PostTitle from '../components/post-title'
+import CoverImage from './cover-image'
+import Date from './date'
+import PostTitle from './post-title'
 
 export default function PostHeader({ title, coverImage, date }) {
   return (
     <>
       <PostTitle>{title}</PostTitle>
-      <div className="mb-8 md:mb-16 sm:mx-0">
-        <CoverImage title={title} image={coverImage} />
+      <div className="mb-8 sm:mx-0 md:mb-16">
+        <CoverImage title={title} image={coverImage} preload />
       </div>
       {date && (
-        <div className="max-w-2xl mx-auto">
+        <div className="mx-auto max-w-2xl">
           <div className="mb-6 text-lg">
             <Date dateString={date} />
           </div>

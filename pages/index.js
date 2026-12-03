@@ -1,108 +1,112 @@
-import Head from "next/head";
-import Container from "../components/container";
-import MoreStories from "../components/more-stories";
-import Intro from "../components/intro";
-import Layout from "../components/layout";
-import { homeQuery, indexQuery, notificationQuery } from "../lib/queries";
-import { getClient, overlayDrafts } from "../lib/sanity.server";
-import PostBody from "../components/post-body";
-import { urlForImage } from "../lib/sanity";
-import Image from "next/image";
-import Link from "next/link";
+import Head from 'next/head'
+import Image from 'next/image'
+import ActivityCard from '../components/activity-card'
+import Container from '../components/container'
+import Intro from '../components/intro'
+import Layout from '../components/layout'
+import MoreStories from '../components/more-stories'
+import PostBody from '../components/post-body'
+import { homeQuery, indexQuery, notificationQuery } from '../lib/queries'
+import { urlForImage } from '../lib/sanity'
+import { getClient } from '../lib/sanity.server'
 
-export default function Index({ allPosts, preview, home, notification }) {
+export default function Index({ allPosts, draftMode, home, notification }) {
+  const section3Image = home.section3Image
+    ? urlForImage(home.section3Image).width(800).height(800).fit('crop').url()
+    : null
+
   return (
-    <>
-      <Layout preview={preview} notification={notification}>
-        <Head>
-          <title>{home?.title}</title>
-        </Head>
-        <Container>
-          <Intro
-            title={home?.title}
-            subtitle={home?.subtitle}
-            mainImage={home?.mainImage}
-          />
-          <div className="max-w-5xl mx-auto mb-12">
-            <h3 className="text-4xl md:text-5xl font-semibold tracking-tight leading-tight underline">
-              {home?.section1Title}
-            </h3>
-            <PostBody content={home?.section1Content} />
-            <h3 className="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mt-10 underline mb-4">
-              {home?.section2Title}
-            </h3>
-            <div>
+    <Layout
+      draftMode={draftMode}
+      notification={notification}
+      ogImage={home.mainImage}
+    >
+      <Head>
+        <title>{home.title}</title>
+      </Head>
+      <Container>
+        <Intro
+          title={home.title}
+          subtitle={home.subtitle}
+          mainImage={home.mainImage}
+        />
+        <div className="mx-auto mb-12 max-w-5xl">
+          <h2 className="text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl">
+            {home.section1Title}
+          </h2>
+          <PostBody content={home.section1Content} />
 
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6 md:mb-12">
-              {home?.section2Activities?.map((activity) => (
-                <Link key={activity.slug.current} href={`/activitats/${activity.slug.current}`}>
-                  <div className="flex flex-col justify-between py-4 cursor-pointer rounded-md hover:ring-2 hover:ring-offset-8 hover:ring-offset-white hover:ring-black">
-                    <div className="mb-4">
-                      <h3 className="text-3xl font-semibold mb-4" >{activity.title}</h3>
-                      <h4 className="text-lg mb-6 font-semibold text-gray-800 leading-tight">{activity.subtitle}</h4>
-                      <Image
-                        width="300"
-                        height="300"
-                        layout="responsive"
-                        src={urlForImage(activity?.coverImage).url()}
-                      />
-                    </div>
-                    <div className="flex flex-col justify-between">
-                      <PostBody content={activity?.excerpt} />
-                      <div className="mt-4 w-full text-lg justify-center bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded inline-flex items-center">
-                        <Link href={`/activitats/${activity.slug.current}`}>
-                          Saber més
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+          <h2 className="mb-4 mt-10 text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl">
+            {home.section2Title}
+          </h2>
+          <div className="mb-6 grid grid-cols-1 gap-8 md:mb-12 md:grid-cols-2">
+            {home.section2Activities?.filter(Boolean).map((activity) => (
+              <ActivityCard
+                key={activity._id || activity.slug}
+                activity={activity}
+              />
+            ))}
+          </div>
 
-            <h3 className="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mt-10 underline">
-              {home?.section3Title}
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 mb-6 md:mb-12 md:px-3">
-              <PostBody content={home?.section3Content} />
-              <div className="mx-auto row-start-1 mt-6 md:mt-0 md:row-start-auto">
+          <h2 className="mt-10 text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl">
+            {home.section3Title}
+          </h2>
+          <div className="mb-6 grid grid-cols-1 md:mb-12 md:grid-cols-2 md:px-3">
+            <PostBody content={home.section3Content} />
+            {section3Image && (
+              <div className="mx-auto row-start-1 mt-6 md:row-start-auto md:mt-0">
                 <Image
-                  width="400"
-                  height="400"
-                  className="inline-block"
-                  src={urlForImage(home?.section3Image).url()}
+                  width={400}
+                  height={400}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="inline-block h-auto w-full"
+                  src={section3Image}
+                  alt={home.section3Image.alt || ''}
                 />
               </div>
+            )}
+          </div>
+
+          <div className="mt-0 grid grid-cols-1 gap-6 md:grid-cols-2 md:px-3">
+            <div className="flex flex-col items-center">
+              <h2 className="mb-4 text-4xl font-semibold leading-tight tracking-tight underline">
+                {home.section4Title}
+              </h2>
+              <PostBody content={home.section4Content} />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-0 md:px-3">
-              <div className="flex flex-col items-center">
-                <h3 className="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4 underline">
-                  {home?.section4Title}
-                </h3>
-                <PostBody content={home?.section4Content} />
-              </div>
-              <div className="flex flex-col items-center">
-                <h3 className="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4 underline">
-                  {home?.section5Title}
-                </h3>
-                <PostBody content={home?.section5Content} />
-              </div>
+            <div className="flex flex-col items-center">
+              <h2 className="mb-4 text-4xl font-semibold leading-tight tracking-tight underline">
+                {home.section5Title}
+              </h2>
+              <PostBody content={home.section5Content} />
             </div>
           </div>
-          {allPosts.length > 0 && <MoreStories title={home.moreStoriesTitle} posts={allPosts} />}
-        </Container>
-      </Layout>
-    </>
-  );
+        </div>
+        <MoreStories title={home.moreStoriesTitle} posts={allPosts} />
+      </Container>
+    </Layout>
+  )
 }
 
-export async function getStaticProps({ preview = false }) {
-  const allPosts = overlayDrafts(await getClient(preview).fetch(indexQuery));
-  const home = await getClient(preview).fetch(homeQuery);
-  const notification = await getClient(preview).fetch(notificationQuery);
+export async function getStaticProps({ draftMode = false }) {
+  const client = getClient(draftMode)
+  const [posts, home, notification] = await Promise.all([
+    client.fetch(indexQuery),
+    client.fetch(homeQuery),
+    client.fetch(notificationQuery),
+  ])
+
+  if (!home) {
+    return { notFound: true, revalidate: 60 }
+  }
 
   return {
-    props: { allPosts, preview, home, notification },
-  };
+    props: {
+      allPosts: posts,
+      draftMode,
+      home,
+      notification,
+    },
+    revalidate: 60,
+  }
 }

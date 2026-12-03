@@ -1,33 +1,32 @@
-import cn from 'classnames'
 import Image from 'next/image'
-import Link from 'next/link'
 import { urlForImage } from '../lib/sanity'
 
-export default function CoverImage({ title, slug, image: source }) {
-  const image = source ? (
-    <Image
-      priority={true}
-      width={2000}
-      height={1000}
-      alt={`Cover Image for ${title}`}
-      src={urlForImage(source).height(1000).width(2000).url()}
-      className={cn('shadow-small', {
-        'hover:shadow-medium transition-shadow duration-200': slug,
-      })}
-    />
-  ) : (
-    <div style={{ paddingTop: '50%', backgroundColor: '#ddd' }} />
-  )
+export default function CoverImage({
+  title,
+  image: source,
+  preload = false,
+  sizes = '100vw',
+  alt,
+}) {
+  if (!source) {
+    return <div className="aspect-[2/1] bg-gray-200" aria-hidden="true" />
+  }
+
+  const src = urlForImage(source).width(2000).height(1000).fit('crop').url()
+
+  if (!src) {
+    return <div className="aspect-[2/1] bg-gray-200" aria-hidden="true" />
+  }
 
   return (
-    <div className="sm:mx-0">
-      {slug ? (
-        <Link href={`/posts/${slug}`}>
-          <a aria-label={title}>{image}</a>
-        </Link>
-      ) : (
-        image
-      )}
-    </div>
+    <Image
+      width={2000}
+      height={1000}
+      sizes={sizes}
+      preload={preload}
+      alt={alt ?? source.alt ?? (title ? `Imatge de portada de ${title}` : '')}
+      src={src}
+      className="h-auto w-full shadow-small transition-shadow duration-200 group-hover:shadow-medium"
+    />
   )
 }

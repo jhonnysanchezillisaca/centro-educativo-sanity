@@ -1,19 +1,19 @@
-import PostPreview from '../components/post-preview'
+import PostPreview from './post-preview'
 
-export default function MoreStories({ title, posts }) {
+export default function MoreStories({ title, posts = [] }) {
+  if (posts.length === 0) return null
+
   return (
     <section>
-      <h3 className="mb-8 text-5xl md:text-6xl font-bold tracking-tighter leading-tight">
-        {title}
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4 lg:col-gap-8 row-gap-20 md:row-gap-32 mb-32">
+      <h2 className="mb-8 text-5xl font-bold leading-tight tracking-tighter md:text-6xl">
+        {title || 'Més publicacions'}
+      </h2>
+      <div className="mb-32 grid grid-cols-1 gap-x-6 gap-y-20 md:grid-cols-2 md:gap-x-8 md:gap-y-32">
         {posts.map((post) => (
           <PostPreview
-            key={post.slug}
+            key={post._id || post.slug}
             title={post.title}
             coverImage={post.coverImage}
-            date={post.date}
-            author={post.author}
             slug={post.slug}
             excerpt={post.excerpt}
           />

@@ -1,8 +1,9 @@
-export default async function exit(_, res) {
-  // Exit the current user from "Preview Mode". This function accepts no args.
-  res.clearPreviewData()
+export default async function exitPreview(req, res) {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', ['GET'])
+    return res.status(405).json({ message: 'Method not allowed' })
+  }
 
-  // Redirect the user back to the index page.
-  res.writeHead(307, { Location: '/' })
-  res.end()
+  res.setDraftMode({ enable: false })
+  return res.redirect(307, '/')
 }

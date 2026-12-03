@@ -1,33 +1,28 @@
-import Avatar from '../components/avatar'
-import Date from '../components/date'
-import CoverImage from './cover-image'
 import Link from 'next/link'
+import CoverImage from './cover-image'
 
-export default function PostPreview({
-  title,
-  coverImage,
-  date,
-  excerpt,
-  author,
-  slug,
-}) {
+export default function PostPreview({ title, coverImage, excerpt, slug }) {
+  if (!slug || !title) return null
+
   return (
-    <div className='cursor-pointer hover:ring-2 hover:ring-offset-4 hover:ring-offset-white hover:ring-black rounded my-4'>
-      <Link href={`/posts/${slug}`}>
-        <div>
-
-          <div className="mb-5">
-            <CoverImage slug={slug} title={title} image={coverImage} />
-          </div>
-          <h3 className="text-3xl mb-3 leading-snug">
-            <a href={`/posts/${slug}`} className="hover:underline">{title}</a>
-          </h3>
-          <div className="text-lg mb-4">
-            {/* <Date dateString={date} /> */}
-          </div>
-          <p className="text-lg leading-relaxed mb-4">{excerpt}</p>
+    <Link
+      href={`/posts/${slug}`}
+      className="group my-4 block rounded hover:ring-2 hover:ring-offset-4 hover:ring-black focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-black focus-visible:outline-none"
+    >
+      <article>
+        <div className="mb-5">
+          <CoverImage
+            title={title}
+            image={coverImage}
+            alt=""
+            sizes="(min-width: 768px) 50vw, 100vw"
+          />
         </div>
-      </Link>
-    </div>
+        <h3 className="mb-3 text-3xl leading-snug group-hover:underline">
+          {title}
+        </h3>
+        {excerpt && <p className="mb-4 text-lg leading-relaxed">{excerpt}</p>}
+      </article>
+    </Link>
   )
 }
