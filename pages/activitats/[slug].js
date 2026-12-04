@@ -1,4 +1,6 @@
-import Head from 'next/head'
+import { useQuery } from '@sanity/react-loader'
+import { toPlainText } from '@portabletext/toolkit'
+import { useRouter } from 'next/router'
 import ActivityCard from '../../components/activity-card'
 import Container from '../../components/container'
 import Header from '../../components/header'
@@ -6,24 +8,38 @@ import Layout from '../../components/layout'
 import PostBody from '../../components/post-body'
 import PostHeader from '../../components/post-header'
 import SectionSeparator from '../../components/section-separator'
+import { defaultLocale, getLocale, getUiCopy } from '../../lib/i18n'
 import { activitiesQuery, activitiesSlugsQuery } from '../../lib/queries'
-import { getClient, sanityClient } from '../../lib/sanity.server'
+import {
+  loadQuery,
+  loadQueryOptions,
+  sanityClient,
+} from '../../lib/sanity.server'
 
-export default function Activity({ data, draftMode }) {
+function ActivityContent({ draftMode, initial, locale, slug }) {
+  const router = useRouter()
+  const copy = getUiCopy(getLocale(router.locale))
+  const { data } = useQuery(activitiesQuery, { locale, slug }, { initial })
+
+  if (!data?.activity) return null
+
   const { activity, moreActivities, pageTitle, notification } = data
+  const description = activity.excerpt
+    ? toPlainText(activity.excerpt)
+    : activity.subtitle
 
   return (
     <Layout
+      availableLocales={activity.availableLocales}
+      description={description}
       draftMode={draftMode}
       notification={notification}
       ogImage={activity.coverImage}
+      title={activity.title}
     >
       <Container>
         <Header title={pageTitle?.title} />
         <article>
-          <Head>
-            <title>{activity.title}</title>
-          </Head>
           <PostHeader title={activity.title} coverImage={activity.coverImage} />
           <div className="mx-auto max-w-2xl">
             <PostBody content={activity.content} />
@@ -34,7 +50,7 @@ export default function Activity({ data, draftMode }) {
             <SectionSeparator />
             <section>
               <h2 className="mb-8 text-5xl font-bold leading-tight tracking-tighter md:text-6xl">
-                Més activitats
+                {copy.moreActivities}
               </h2>
               <div className="mb-32 grid grid-cols-1 gap-x-6 gap-y-20 md:grid-cols-2 md:gap-x-8 md:gap-y-32">
                 {moreActivities.map((relatedActivity) => (
@@ -52,26 +68,46 @@ export default function Activity({ data, draftMode }) {
   )
 }
 
-export async function getStaticProps({ params, draftMode = false }) {
-  const data = await getClient(draftMode).fetch(activitiesQuery, {
-    slug: params.slug,
-  })
+export default function Activity(props) {
+  return <ActivityContent key={`${props.slug}-${props.locale}`} {...props} />
+}
 
-  if (!data.activity) {
+export async function getStaticProps({ draftMode = false, locale, params }) {
+  const queryLocale = getLocale(locale)
+  const initial = await loadQuery(
+    activitiesQuery,
+    { locale: queryLocale, slug: params.slug },
+    loadQueryOptions({ draftMode }),
+  )
+
+  if (!initial.data?.activity) {
     return { notFound: true, revalidate: 60 }
   }
 
   return {
-    props: { draftMode, data },
+    props: {
+      draftMode,
+      initial,
+      locale: queryLocale,
+      slug: params.slug,
+    },
     revalidate: 60,
   }
 }
 
 export async function getStaticPaths() {
-  const paths = await sanityClient.fetch(activitiesSlugsQuery)
+  const activities = await sanityClient.fetch(activitiesSlugsQuery)
+  const paths = activities.flatMap(({ availableLocales, slug }) =>
+    (availableLocales?.length ? availableLocales : [defaultLocale]).map(
+      (locale) => ({
+        params: { slug },
+        ...(locale === defaultLocale ? {} : { locale }),
+      }),
+    ),
+  )
 
   return {
-    paths: paths.map((slug) => ({ params: { slug } })),
+    paths,
     fallback: 'blocking',
   }
 }

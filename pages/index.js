@@ -1,4 +1,5 @@
-import Head from 'next/head'
+import { stegaClean } from '@sanity/client/stega'
+import { useQuery } from '@sanity/react-loader'
 import Image from 'next/image'
 import ActivityCard from '../components/activity-card'
 import Container from '../components/container'
@@ -6,24 +7,47 @@ import Intro from '../components/intro'
 import Layout from '../components/layout'
 import MoreStories from '../components/more-stories'
 import PostBody from '../components/post-body'
+import { getLocale } from '../lib/i18n'
 import { homeQuery, indexQuery, notificationQuery } from '../lib/queries'
 import { sanityImageLoader, urlForImage } from '../lib/sanity'
-import { getClient } from '../lib/sanity.server'
+import { loadQuery, loadQueryOptions } from '../lib/sanity.server'
 
-export default function Index({ allPosts, draftMode, home, notification }) {
+function IndexContent({
+  draftMode,
+  initialHome,
+  initialNotification,
+  initialPosts,
+  locale,
+}) {
+  const params = { locale }
+  const { data: home } = useQuery(homeQuery, params, {
+    initial: initialHome,
+  })
+  const { data: allPosts } = useQuery(indexQuery, params, {
+    initial: initialPosts,
+  })
+  const { data: notification } = useQuery(notificationQuery, params, {
+    initial: initialNotification,
+  })
+
+  if (!home) return null
+
   const section3Image = home.section3Image
     ? urlForImage(home.section3Image).width(800).height(800).fit('crop').url()
     : null
+  const section2Activities = home.section2Activities?.filter((activity) =>
+    activity?.availableLocales?.includes(locale),
+  )
 
   return (
     <Layout
+      availableLocales={home.availableLocales}
+      description={home.subtitle}
       draftMode={draftMode}
       notification={notification}
       ogImage={home.mainImage}
+      title={home.title}
     >
-      <Head>
-        <title>{home.title}</title>
-      </Head>
       <Container>
         <Intro
           title={home.title}
@@ -36,17 +60,21 @@ export default function Index({ allPosts, draftMode, home, notification }) {
           </h2>
           <PostBody content={home.section1Content} />
 
-          <h2 className="mb-4 mt-10 text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl">
-            {home.section2Title}
-          </h2>
-          <div className="mb-6 grid grid-cols-1 gap-8 md:mb-12 md:grid-cols-2">
-            {home.section2Activities?.filter(Boolean).map((activity) => (
-              <ActivityCard
-                key={activity._id || activity.slug}
-                activity={activity}
-              />
-            ))}
-          </div>
+          {section2Activities?.length > 0 && (
+            <>
+              <h2 className="mb-4 mt-10 text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl">
+                {home.section2Title}
+              </h2>
+              <div className="mb-6 grid grid-cols-1 gap-8 md:mb-12 md:grid-cols-2">
+                {section2Activities.map((activity) => (
+                  <ActivityCard
+                    key={activity._id || activity.slug}
+                    activity={activity}
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
           <h2 className="mt-10 text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl">
             {home.section3Title}
@@ -67,7 +95,7 @@ export default function Index({ allPosts, draftMode, home, notification }) {
                   blurDataURL={home.section3Image.asset?.metadata?.lqip}
                   className="inline-block h-auto w-full bg-gray-100"
                   src={section3Image}
-                  alt={home.section3Image.alt || ''}
+                  alt={stegaClean(home.section3Image.alt || '')}
                 />
               </div>
             )}
@@ -94,24 +122,30 @@ export default function Index({ allPosts, draftMode, home, notification }) {
   )
 }
 
-export async function getStaticProps({ draftMode = false }) {
-  const client = getClient(draftMode)
-  const [posts, home, notification] = await Promise.all([
-    client.fetch(indexQuery),
-    client.fetch(homeQuery),
-    client.fetch(notificationQuery),
+export default function Index(props) {
+  return <IndexContent key={props.locale} {...props} />
+}
+
+export async function getStaticProps({ draftMode = false, locale }) {
+  const queryLocale = getLocale(locale)
+  const options = loadQueryOptions({ draftMode })
+  const [initialPosts, initialHome, initialNotification] = await Promise.all([
+    loadQuery(indexQuery, { locale: queryLocale }, options),
+    loadQuery(homeQuery, { locale: queryLocale }, options),
+    loadQuery(notificationQuery, { locale: queryLocale }, options),
   ])
 
-  if (!home) {
+  if (!initialHome.data) {
     return { notFound: true, revalidate: 60 }
   }
 
   return {
     props: {
-      allPosts: posts,
       draftMode,
-      home,
-      notification,
+      initialHome,
+      initialNotification,
+      initialPosts,
+      locale: queryLocale,
     },
     revalidate: 60,
   }

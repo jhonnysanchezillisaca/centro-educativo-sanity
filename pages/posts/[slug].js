@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import { useQuery } from '@sanity/react-loader'
 import Container from '../../components/container'
 import Header from '../../components/header'
 import Layout from '../../components/layout'
@@ -6,25 +6,33 @@ import MoreStories from '../../components/more-stories'
 import PostBody from '../../components/post-body'
 import PostHeader from '../../components/post-header'
 import SectionSeparator from '../../components/section-separator'
+import { defaultLocale, getLocale } from '../../lib/i18n'
 import { postQuery, postSlugsQuery } from '../../lib/queries'
-import { getClient, sanityClient } from '../../lib/sanity.server'
+import {
+  loadQuery,
+  loadQueryOptions,
+  sanityClient,
+} from '../../lib/sanity.server'
 
-export default function Post({ data, draftMode }) {
+function PostContent({ draftMode, initial, locale, slug }) {
+  const { data } = useQuery(postQuery, { locale, slug }, { initial })
+
+  if (!data?.post) return null
+
   const { post, morePosts, pageTitle, notification } = data
 
   return (
     <Layout
+      availableLocales={post.availableLocales}
+      description={post.excerpt}
       draftMode={draftMode}
       notification={notification}
       ogImage={post.coverImage}
+      title={post.title}
     >
       <Container>
         <Header title={pageTitle?.title} />
         <article>
-          <Head>
-            <title>{post.title}</title>
-            {post.excerpt && <meta name="description" content={post.excerpt} />}
-          </Head>
           <PostHeader
             title={post.title}
             coverImage={post.coverImage}
@@ -45,26 +53,46 @@ export default function Post({ data, draftMode }) {
   )
 }
 
-export async function getStaticProps({ params, draftMode = false }) {
-  const data = await getClient(draftMode).fetch(postQuery, {
-    slug: params.slug,
-  })
+export default function Post(props) {
+  return <PostContent key={`${props.slug}-${props.locale}`} {...props} />
+}
 
-  if (!data.post) {
+export async function getStaticProps({ draftMode = false, locale, params }) {
+  const queryLocale = getLocale(locale)
+  const initial = await loadQuery(
+    postQuery,
+    { locale: queryLocale, slug: params.slug },
+    loadQueryOptions({ draftMode }),
+  )
+
+  if (!initial.data?.post) {
     return { notFound: true, revalidate: 60 }
   }
 
   return {
-    props: { draftMode, data },
+    props: {
+      draftMode,
+      initial,
+      locale: queryLocale,
+      slug: params.slug,
+    },
     revalidate: 60,
   }
 }
 
 export async function getStaticPaths() {
-  const paths = await sanityClient.fetch(postSlugsQuery)
+  const posts = await sanityClient.fetch(postSlugsQuery)
+  const paths = posts.flatMap(({ availableLocales, slug }) =>
+    (availableLocales?.length ? availableLocales : [defaultLocale]).map(
+      (locale) => ({
+        params: { slug },
+        ...(locale === defaultLocale ? {} : { locale }),
+      }),
+    ),
+  )
 
   return {
-    paths: paths.map((slug) => ({ params: { slug } })),
+    paths,
     fallback: 'blocking',
   }
 }

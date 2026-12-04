@@ -1,9 +1,21 @@
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { toPlainText } from '@portabletext/toolkit'
 import CoverImage from './cover-image'
+import { getLocale, getUiCopy } from '../lib/i18n'
 
 export default function ActivityCard({ activity }) {
-  if (!activity?.slug || !activity?.title) return null
+  const router = useRouter()
+  const locale = getLocale(router.locale)
+  const copy = getUiCopy(locale)
+
+  if (
+    !activity?.slug ||
+    !activity?.title ||
+    !activity?.availableLocales?.includes(locale)
+  ) {
+    return null
+  }
 
   const excerpt =
     typeof activity.excerpt === 'string'
@@ -36,7 +48,7 @@ export default function ActivityCard({ activity }) {
         </div>
         {excerpt && <p className="mb-4 text-lg leading-relaxed">{excerpt}</p>}
         <span className="mt-4 inline-flex w-full justify-center rounded bg-gray-300 px-4 py-2 text-lg font-bold text-gray-800 transition-colors group-hover:bg-gray-400 group-focus-visible:bg-gray-400">
-          Saber més
+          {copy.learnMore}
         </span>
       </article>
     </Link>

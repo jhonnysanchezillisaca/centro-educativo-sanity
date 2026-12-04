@@ -1,4 +1,7 @@
+import { stegaClean } from '@sanity/client/stega'
 import Image from 'next/image'
+import { useRouter } from 'next/router'
+import { getLocale, getUiCopy } from '../lib/i18n'
 import { sanityImageLoader, urlForImage } from '../lib/sanity'
 
 const detailFrameClassName =
@@ -12,6 +15,8 @@ export default function CoverImage({
   alt,
   fit = 'crop',
 }) {
+  const router = useRouter()
+  const copy = getUiCopy(getLocale(router.locale))
   const showFullImage = fit === 'contain'
 
   if (!source) {
@@ -43,8 +48,9 @@ export default function CoverImage({
   }
 
   const blurDataURL = source.asset?.metadata?.lqip
-  const imageAlt =
-    alt ?? source.alt ?? (title ? `Imatge de portada de ${title}` : '')
+  const imageAlt = stegaClean(
+    alt ?? source.alt ?? (title ? copy.coverImageFallback(title) : ''),
+  )
 
   if (showFullImage) {
     return (

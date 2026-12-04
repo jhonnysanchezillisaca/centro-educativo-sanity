@@ -9,17 +9,18 @@
 
 ## Sanity and routing
 
-- Create `.env.local` from `.env.local.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` configure reads; `SANITY_API_TOKEN` enables draft previews; `SANITY_PREVIEW_SECRET` protects Draft Mode. Never expose the latter two through `NEXT_PUBLIC_*` variables or browser code.
+- Create `.env.local` from `.env.local.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` configure reads; `NEXT_PUBLIC_SANITY_STUDIO_URL` configures overlays; server-only `SANITY_API_TOKEN` enables draft previews. Never expose the token through `NEXT_PUBLIC_*` variables or browser code.
 - GROQ queries are centralized in `lib/queries.js`. `/` uses `homePage`, `post`, and `notification`; `/posts/[slug]` uses `post`; `/activitats/[slug]` uses the Sanity type `activity` despite the Catalan route.
 - The Sanity Studio is separate from this repository. `schemas/schema.js` is a legacy, incomplete reference; editing it does not deploy changes. The site also requires `homePage`, `activity`, and `notification`, so align changes with the real Studio schema.
 - Pages use ISR with `revalidate: 60`; dynamic routes use `fallback: 'blocking'` and `notFound` for missing documents.
-- Keep authenticated clients in `lib/sanity.server.js`; `lib/sanity.js` is browser-safe. Draft Mode uses `perspective: 'drafts'`; normal rendering uses `published`, and both bypass the Sanity API CDN for ISR freshness.
+- Keep authenticated clients and `loadQuery` setup in `lib/sanity.server.js`. Pages combine server snapshots with `useQuery`; `lib/sanity.live.js` is an unauthenticated browser client loaded only for Presentation live updates. Draft Mode uses `perspective: 'drafts'`; normal rendering uses `published`, and both bypass the Sanity API CDN for ISR freshness.
 - `next/image` uses `sanityImageLoader` to request correctly sized images directly from `cdn.sanity.io`. Preserve the asset URL/LQIP projections in `lib/queries.js` and the `key`/`placeholder` behavior in `CoverImage`; changing routes must not briefly reuse the previous post's bitmap.
 
 ## Preview and styling gotchas
 
-- `/api/preview?secret=<SANITY_PREVIEW_SECRET>&slug=<slug>` accepts both posts and activities and requires nonempty server credentials. It enables Next.js Draft Mode; drafts are fetched on the server on each request/refresh, with no browser live subscription.
-- `resolveProductionUrl.js` is a template for the separate Studio. Replace `MY_SECRET` and `projectUrl` before use; do not commit real secrets.
+- Presentation uses `/api/draft-mode/enable` with `validatePreviewUrl` and `/api/draft-mode/disable`; there is no shared preview secret. The Studio needs `SANITY_STUDIO_PREVIEW_URL`, while this app needs `NEXT_PUBLIC_SANITY_STUDIO_URL` and `SANITY_API_TOKEN`.
+- `components/sanity-visual-editing.js` enables overlays and `useLiveMode` only in Draft Mode. Preserve dynamic import in `pages/_app.js` so preview dependencies stay out of normal rendering. The legacy `/api/preview`, `/api/exit-preview`, and `resolveProductionUrl.js` flow is removed.
+- Dynamic post/activity content is keyed by `slug` so same-route navigation cannot reuse the previous loader snapshot. Use `stegaClean` for values rendered into `<head>` or image `alt` attributes, but leave visible text encoded for overlays.
 - Tailwind theme customizations live in `styles/index.css` using `@theme`. Source detection is automatic. CSS modules that use `@apply` need `@reference "../styles/index.css"` with the correct relative path.
 
 <!-- BEGIN:nextjs-agent-rules -->

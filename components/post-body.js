@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { PortableText } from '@portabletext/react'
+import { stegaClean } from '@sanity/client/stega'
 import { getImageDimensions } from '@sanity/asset-utils'
 import { sanityImageLoader, urlForImage } from '../lib/sanity'
 import markdownStyles from './markdown-styles.module.css'
@@ -35,7 +36,7 @@ function RichTextImage({ value }) {
         sizes="(min-width: 768px) 768px, 100vw"
         placeholder={image.blurDataURL ? 'blur' : 'empty'}
         blurDataURL={image.blurDataURL}
-        alt={value.alt || ''}
+        alt={stegaClean(value.alt || '')}
         className="h-auto w-full bg-gray-100"
       />
       {value.caption && (
