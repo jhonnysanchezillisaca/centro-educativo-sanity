@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { urlForImage } from '../lib/sanity'
+import { sanityImageLoader, urlForImage } from '../lib/sanity'
 
 export default function CoverImage({
   title,
@@ -18,15 +18,21 @@ export default function CoverImage({
     return <div className="aspect-[2/1] bg-gray-200" aria-hidden="true" />
   }
 
+  const blurDataURL = source.asset?.metadata?.lqip
+
   return (
     <Image
+      key={src}
+      loader={sanityImageLoader}
       width={2000}
       height={1000}
       sizes={sizes}
       preload={preload}
+      placeholder={blurDataURL ? 'blur' : 'empty'}
+      blurDataURL={blurDataURL}
       alt={alt ?? source.alt ?? (title ? `Imatge de portada de ${title}` : '')}
       src={src}
-      className="h-auto w-full shadow-small transition-shadow duration-200 group-hover:shadow-medium"
+      className="h-auto w-full bg-gray-100 shadow-small"
     />
   )
 }

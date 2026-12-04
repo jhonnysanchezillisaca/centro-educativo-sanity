@@ -7,7 +7,8 @@ export default function PostPreview({ title, coverImage, excerpt, slug }) {
   return (
     <Link
       href={`/posts/${slug}`}
-      className="group my-4 block rounded hover:ring-2 hover:ring-offset-4 hover:ring-black focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-black focus-visible:outline-none"
+      aria-label={`Llegeix ${title}`}
+      className="group my-4 block rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
     >
       <article>
         <div className="mb-5">
@@ -18,7 +19,7 @@ export default function PostPreview({ title, coverImage, excerpt, slug }) {
             sizes="(min-width: 768px) 50vw, 100vw"
           />
         </div>
-        <h3 className="mb-3 text-3xl leading-snug group-hover:underline">
+        <h3 className="mb-3 text-3xl leading-snug group-hover:underline group-focus-visible:underline">
           {title}
         </h3>
         {excerpt && <p className="mb-4 text-lg leading-relaxed">{excerpt}</p>}

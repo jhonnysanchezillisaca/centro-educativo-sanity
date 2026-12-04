@@ -14,6 +14,7 @@
 - The Sanity Studio is separate from this repository. `schemas/schema.js` is a legacy, incomplete reference; editing it does not deploy changes. The site also requires `homePage`, `activity`, and `notification`, so align changes with the real Studio schema.
 - Pages use ISR with `revalidate: 60`; dynamic routes use `fallback: 'blocking'` and `notFound` for missing documents.
 - Keep authenticated clients in `lib/sanity.server.js`; `lib/sanity.js` is browser-safe. Draft Mode uses `perspective: 'drafts'`; normal rendering uses `published`, and both bypass the Sanity API CDN for ISR freshness.
+- `next/image` uses `sanityImageLoader` to request correctly sized images directly from `cdn.sanity.io`. Preserve the asset URL/LQIP projections in `lib/queries.js` and the `key`/`placeholder` behavior in `CoverImage`; changing routes must not briefly reuse the previous post's bitmap.
 
 ## Preview and styling gotchas
 

@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { PortableText } from '@portabletext/react'
 import { getImageDimensions } from '@sanity/asset-utils'
-import { urlForImage } from '../lib/sanity'
+import { sanityImageLoader, urlForImage } from '../lib/sanity'
 import markdownStyles from './markdown-styles.module.css'
 
 function RichTextImage({ value }) {
@@ -14,7 +14,12 @@ function RichTextImage({ value }) {
     if (!src) return null
 
     const { width, height } = getImageDimensions(value)
-    image = { src, width, height }
+    image = {
+      src,
+      width,
+      height,
+      blurDataURL: value.asset?.metadata?.lqip,
+    }
   } catch {
     return null
   }
@@ -22,12 +27,16 @@ function RichTextImage({ value }) {
   return (
     <figure className="my-6">
       <Image
+        key={image.src}
+        loader={sanityImageLoader}
         src={image.src}
         width={image.width}
         height={image.height}
         sizes="(min-width: 768px) 768px, 100vw"
+        placeholder={image.blurDataURL ? 'blur' : 'empty'}
+        blurDataURL={image.blurDataURL}
         alt={value.alt || ''}
-        className="h-auto w-full"
+        className="h-auto w-full bg-gray-100"
       />
       {value.caption && (
         <figcaption className="mt-2 text-center text-sm text-gray-600">

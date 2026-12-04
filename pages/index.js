@@ -7,7 +7,7 @@ import Layout from '../components/layout'
 import MoreStories from '../components/more-stories'
 import PostBody from '../components/post-body'
 import { homeQuery, indexQuery, notificationQuery } from '../lib/queries'
-import { urlForImage } from '../lib/sanity'
+import { sanityImageLoader, urlForImage } from '../lib/sanity'
 import { getClient } from '../lib/sanity.server'
 
 export default function Index({ allPosts, draftMode, home, notification }) {
@@ -56,10 +56,16 @@ export default function Index({ allPosts, draftMode, home, notification }) {
             {section3Image && (
               <div className="mx-auto row-start-1 mt-6 md:row-start-auto md:mt-0">
                 <Image
+                  key={section3Image}
+                  loader={sanityImageLoader}
                   width={400}
                   height={400}
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  className="inline-block h-auto w-full"
+                  placeholder={
+                    home.section3Image.asset?.metadata?.lqip ? 'blur' : 'empty'
+                  }
+                  blurDataURL={home.section3Image.asset?.metadata?.lqip}
+                  className="inline-block h-auto w-full bg-gray-100"
                   src={section3Image}
                   alt={home.section3Image.alt || ''}
                 />
