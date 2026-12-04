@@ -14,7 +14,7 @@ export default function Intro({ title, subtitle, mainImage }) {
         )}
       </div>
       <div className="mb-8 md:mb-16">
-        <CoverImage title={title} image={mainImage} preload />
+        <CoverImage title={title} image={mainImage} preload fit="contain" />
       </div>
     </section>
   )

@@ -7,7 +7,7 @@ export default function PostHeader({ title, coverImage, date }) {
     <>
       <PostTitle>{title}</PostTitle>
       <div className="mb-8 sm:mx-0 md:mb-16">
-        <CoverImage title={title} image={coverImage} preload />
+        <CoverImage title={title} image={coverImage} preload fit="contain" />
       </div>
       {date && (
         <div className="mx-auto max-w-2xl">
