@@ -1,37 +1,41 @@
-import {defineArrayMember, defineField, defineType} from 'sanity'
+import {defineField, defineType} from 'sanity'
+import {
+  availableLocalesField,
+  localizedDocumentPreview,
+  localizedSlugSource,
+} from './locale'
 
 export const activity = defineType({
   name: 'activity',
   type: 'document',
   title: 'Activity',
   fields: [
+    availableLocalesField,
     defineField({
       name: 'title',
       title: 'Title',
-      type: 'string',
+      type: 'localeString',
     }),
     defineField({
       name: 'subtitle',
       title: 'Subtitle',
-      type: 'string',
+      type: 'localeString',
     }),
     defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
-      options: {source: 'title'},
+      options: {source: localizedSlugSource},
     }),
     defineField({
       name: 'excerpt',
       title: 'Excerpt',
-      type: 'array',
-      of: [defineArrayMember({type: 'block'})],
+      type: 'localePortableText',
     }),
     defineField({
       name: 'content',
       title: 'Content',
-      type: 'array',
-      of: [defineArrayMember({type: 'block'})],
+      type: 'localePortableText',
     }),
     defineField({
       name: 'coverImage',
@@ -51,4 +55,5 @@ export const activity = defineType({
       to: [{type: 'author'}],
     }),
   ],
+  preview: localizedDocumentPreview({withSlug: true}),
 })

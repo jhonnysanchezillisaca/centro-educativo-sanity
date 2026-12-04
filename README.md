@@ -35,6 +35,12 @@ There is no unit test suite. Run `npm run check` before deploying changes.
 
 On macOS, Chokidar 5 can exhaust file watchers with `EMFILE: too many open files`. If that occurs, use `CHOKIDAR_USEPOLLING=true npm run dev`; the production build is unaffected.
 
+The initial bilingual content migration is `localizeContent`. Back up the dataset, dry-run it, and then apply it as described in [`docs/localization.md`](docs/localization.md). A local dataset export can be checked without mutations with:
+
+```bash
+node --experimental-strip-types scripts/verifyLocalizeContent.ts <export.tar.gz>
+```
+
 ## Content model
 
 `schemas/index.ts` registers five document types. Their names and fields are part of the frontend's content API and must remain coordinated with its GROQ queries:
@@ -46,6 +52,8 @@ On macOS, Chokidar 5 can exhaust file watchers with `EMFILE: too many open files
 - `author`: referenced by posts and activities
 
 Migrating from Studio v2 did not change these names or require a Content Lake data migration.
+
+The site is bilingual. Catalan and Spanish content is stored together in `localeString` and `localePortableText` fields, while slugs, images, dates, authors, and references remain shared. Each localized document has an `availableLocales` field that controls which language versions are complete enough to display. See [`docs/localization.md`](docs/localization.md) for the content model, migration commands, and Presentation routes.
 
 ## Presentation preview
 

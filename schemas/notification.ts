@@ -1,14 +1,16 @@
 import {defineField, defineType} from 'sanity'
+import {availableLocalesField, localizedNotificationPreview} from './locale'
 
 export const notification = defineType({
   name: 'notification',
   type: 'document',
   title: 'Notification',
   fields: [
+    availableLocalesField,
     defineField({
       name: 'content',
       title: 'Content',
-      type: 'string',
+      type: 'localeString',
     }),
     defineField({
       name: 'url',
@@ -16,4 +18,5 @@ export const notification = defineType({
       type: 'url',
     }),
   ],
+  preview: localizedNotificationPreview(),
 })

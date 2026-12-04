@@ -1,31 +1,36 @@
-import {defineArrayMember, defineField, defineType} from 'sanity'
+import {defineField, defineType} from 'sanity'
+import {
+  availableLocalesField,
+  localizedDocumentPreview,
+  localizedSlugSource,
+} from './locale'
 
 export const post = defineType({
   name: 'post',
   type: 'document',
   title: 'Post',
   fields: [
+    availableLocalesField,
     defineField({
       name: 'title',
       title: 'Title',
-      type: 'string',
+      type: 'localeString',
     }),
     defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
-      options: {source: 'title'},
+      options: {source: localizedSlugSource},
     }),
     defineField({
       name: 'content',
       title: 'Content',
-      type: 'array',
-      of: [defineArrayMember({type: 'block'})],
+      type: 'localePortableText',
     }),
     defineField({
       name: 'excerpt',
       title: 'Excerpt',
-      type: 'string',
+      type: 'localeString',
     }),
     defineField({
       name: 'coverImage',
@@ -45,4 +50,5 @@ export const post = defineType({
       to: [{type: 'author'}],
     }),
   ],
+  preview: localizedDocumentPreview({withSlug: true}),
 })
