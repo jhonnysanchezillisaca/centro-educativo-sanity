@@ -9,7 +9,7 @@ export default function LanguageSwitcher({ availableLocales = locales }) {
 
   return (
     <nav aria-label={copy.languageSwitcherLabel} className="flex justify-end">
-      <ul className="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-white p-1 text-xs font-bold uppercase tracking-wide">
+      <ul className="inline-flex overflow-hidden rounded-full border border-gray-300 bg-white text-xs font-bold uppercase tracking-wide">
         {locales.map((locale) => {
           const isCurrentLocale = locale === currentLocale
           const targetIsAvailable = availableLocales.includes(locale)
@@ -19,7 +19,7 @@ export default function LanguageSwitcher({ availableLocales = locales }) {
               {isCurrentLocale ? (
                 <span
                   aria-current="page"
-                  className="rounded-full bg-accent-7 px-3 py-1 text-cyan"
+                  className="block bg-accent-7 px-3 py-1 text-cyan"
                 >
                   {localeLabels[locale]}
                 </span>
@@ -31,7 +31,7 @@ export default function LanguageSwitcher({ availableLocales = locales }) {
                       : '/'
                   }
                   locale={locale}
-                  className="rounded-full px-3 py-1 text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                  className="block px-3 py-1 text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
                 >
                   {localeLabels[locale]}
                 </Link>
