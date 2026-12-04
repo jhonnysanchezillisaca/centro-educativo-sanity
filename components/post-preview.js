@@ -7,7 +7,6 @@ export default function PostPreview({ title, coverImage, excerpt, slug }) {
   return (
     <Link
       href={`/posts/${slug}`}
-      aria-label={`Llegeix ${title}`}
       className="group my-4 block rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
     >
       <article>

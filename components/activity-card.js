@@ -15,7 +15,6 @@ export default function ActivityCard({ activity }) {
   return (
     <Link
       href={`/activitats/${activity.slug}`}
-      aria-label={`Saber més sobre ${activity.title}`}
       className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
     >
       <article className="flex h-full flex-col justify-between py-4">
