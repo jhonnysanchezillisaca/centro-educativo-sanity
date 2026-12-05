@@ -1,4 +1,5 @@
 import {caESLocale} from '@sanity/locale-ca-es'
+import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 import {visionTool} from '@sanity/vision'
 import {defineConfig, isDev} from 'sanity'
 import {presentationTool} from 'sanity/presentation'
@@ -31,7 +32,7 @@ export default defineConfig({
   plugins: [
     caESLocale(),
     structureTool({
-      structure: (S) =>
+      structure: (S, context) =>
         S.list()
           .title('Contingut')
           .items([
@@ -63,8 +64,18 @@ export default defineConfig({
                   .title('Configuració del web'),
               ),
             S.divider(),
-            S.documentTypeListItem('activity').title('Activitats (Què fem)'),
-            S.documentTypeListItem('post').title('Publicacions (Vida comunitària)'),
+            orderableDocumentListDeskItem({
+              type: 'activity',
+              title: 'Activitats (Què fem)',
+              S,
+              context,
+            }),
+            orderableDocumentListDeskItem({
+              type: 'post',
+              title: 'Publicacions (Vida comunitària)',
+              S,
+              context,
+            }),
             S.documentTypeListItem('page').title('Pàgines'),
             S.divider(),
             S.documentTypeListItem('author').title('Autors/es'),

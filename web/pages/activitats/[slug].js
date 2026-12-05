@@ -23,9 +23,11 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
   if (!data?.activity) return null
 
   const { activity, moreActivities, settings, homeTitle, notification } = data
-  const description = activity.excerpt
-    ? toPlainText(activity.excerpt)
-    : activity.subtitle
+  // Plain text since the activityExcerptToText migration; rich text before.
+  const description =
+    (typeof activity.excerpt === 'string'
+      ? activity.excerpt
+      : activity.excerpt && toPlainText(activity.excerpt)) || activity.subtitle
 
   return (
     <Layout

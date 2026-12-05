@@ -22,6 +22,10 @@ const portableTextProjection = `[]{
   }
 }`
 
+// Activities and posts are ordered by hand in the Studio (orderRank from
+// @sanity/orderable-document-list). Documents without a rank go last.
+const manualOrder = `coalesce(orderRank, "~") asc, date desc, _updatedAt desc`
+
 const postCardFields = `
   _id,
   "title": title[$locale],
@@ -35,7 +39,7 @@ const activityCardFields = `
   _id,
   "title": title[$locale],
   "subtitle": subtitle[$locale],
-  "excerpt": excerpt[$locale] ${portableTextProjection},
+  "excerpt": excerpt[$locale],
   "coverImage": coverImage ${imageProjection},
   "slug": slug.current,
   "availableLocales": availableLocales,
@@ -95,7 +99,7 @@ export const layoutQuery = `{
 }`
 
 export const indexQuery = `
-*[_type == "post" && $locale in availableLocales] | order(date desc, _updatedAt desc) {
+*[_type == "post" && $locale in availableLocales] | order(${manualOrder}) {
   ${postCardFields}
 }`
 
@@ -106,7 +110,7 @@ export const postQuery = `
     date,
     ${postCardFields}
   },
-  "morePosts": *[_type == "post" && slug.current != $slug && $locale in availableLocales] | order(date desc, _updatedAt desc) [0...2] {
+  "morePosts": *[_type == "post" && slug.current != $slug && $locale in availableLocales] | order(${manualOrder}) [0...2] {
     ${postCardFields}
   },
   ${layoutFields}
@@ -118,7 +122,7 @@ export const activitiesQuery = `
     "content": content[$locale] ${portableTextProjection},
     ${activityCardFields}
   },
-  "moreActivities": *[_type == "activity" && slug.current != $slug && $locale in availableLocales] | order(_updatedAt desc) [0...4] {
+  "moreActivities": *[_type == "activity" && slug.current != $slug && $locale in availableLocales] | order(${manualOrder}) [0...4] {
     ${activityCardFields}
   },
   ${layoutFields}
@@ -217,7 +221,7 @@ export const pageQuery = `
     availableLocales,
     "sections": sections ${sectionsProjection},
     "posts": select(
-      count(sections[_type == "postGrid"]) > 0 => *[_type == "post" && $locale in availableLocales] | order(date desc, _updatedAt desc) {
+      count(sections[_type == "postGrid"]) > 0 => *[_type == "post" && $locale in availableLocales] | order(${manualOrder}) {
         ${postCardFields}
       },
       []

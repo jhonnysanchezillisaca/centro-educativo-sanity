@@ -1,3 +1,4 @@
+import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {defineField, defineType} from 'sanity'
 import {
   availableLocalesField,
@@ -12,7 +13,11 @@ export const post = defineType({
   name: 'post',
   type: 'document',
   title: 'Publicació',
+  // Manual order: drag and drop in "Publicacions" (sanity.config.ts). New
+  // posts are added at the top.
+  orderings: [orderRankOrdering],
   fields: [
+    orderRankField({type: 'post', newItemPosition: 'before'}),
     availableLocalesField,
     defineField({
       name: 'title',
@@ -51,7 +56,7 @@ export const post = defineType({
       name: 'date',
       title: 'Data',
       description:
-        'Opcional. Si s’omple, es mostra a la pàgina i ordena les publicacions de més nova a més antiga.',
+        'Opcional. Si s’omple, es mostra a la pàgina de la publicació. L’ordre de la llista es canvia arrossegant a «Publicacions».',
       type: 'datetime',
     }),
     defineField({

@@ -14,7 +14,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | ---- | ----------------------------------------------------------------- | --------------------------------------------------- |
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
-| 3    | Home page as reorderable blocks, generic `page` type, model fixes | 3a, 3b done; 3c not started                         |
+| 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done except the `author` decision (see 3c)          |
 | 4    | Visual redesign                                                   | Not started                                         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
@@ -125,6 +125,13 @@ Remaining, optional, by an editor: once "Configuració del web" is published, re
 - Website: `pages/[slug].js` (`pageQuery`, `pageSlugsQuery`; posts only loaded when the page has a `postGrid`), pages added to `/sitemap.xml` and `pages/api/revalidate.js`.
 - Webhook filter must include `page` (1.3 lists the updated filter).
 - No page exists yet. Suggested first pages for editors: "Inspiració" (quotes and the "why") and "Horaris".
+
+### 3c status
+
+- Manual ordering: `@sanity/orderable-document-list` for activities and posts (drag and drop in the Studio lists; new posts go first, new activities last). `migrations/initialOrderRank.ts` sets ranks matching the current site (activities in the home grid order, posts in the current order). The website orders by `orderRank` (documents without a rank last).
+- Activity excerpt is plain text (`localeText`) like the post excerpt; `migrations/activityExcerptToText.ts` converts the data. The website accepts both shapes.
+- Orphan `alert` documents (a 2021 banner from before `notification`) deleted.
+- Open decision for the owner: `author` is still not shown on the website. Either show it on posts or remove the field and type.
 
 Block types (keep to this small set; each with a Catalan title, icon and preview):
 

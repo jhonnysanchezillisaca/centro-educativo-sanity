@@ -1,3 +1,4 @@
+import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {defineField, defineType} from 'sanity'
 import {
   availableLocalesField,
@@ -12,7 +13,10 @@ export const activity = defineType({
   name: 'activity',
   type: 'document',
   title: 'Activitat',
+  // Manual order: drag and drop in "Activitats" (sanity.config.ts).
+  orderings: [orderRankOrdering],
   fields: [
+    orderRankField({type: 'activity'}),
     availableLocalesField,
     defineField({
       name: 'title',
@@ -38,8 +42,8 @@ export const activity = defineType({
     defineField({
       name: 'excerpt',
       title: 'Resum',
-      description: 'Breu descripció que es mostra a la targeta de la pàgina d’inici.',
-      type: 'localePortableText',
+      description: 'Breu descripció (una o dues frases) que es mostra a la targeta de la pàgina d’inici.',
+      type: 'localeText',
       validation: (rule) => rule.custom<Record<string, unknown>>(requiredInPublishedLocales),
     }),
     imageField({

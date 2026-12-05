@@ -18,6 +18,7 @@
   "dependencies": {
     "@sanity/icons": "5.4.0",
     "@sanity/locale-ca-es": "1.0.18",
+    "@sanity/orderable-document-list": "3.0.0",
     "@sanity/vision": "6.27.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,6 +29,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "lexorank": "1.0.5",
     "typescript": "7.0.2"
   },
   "overrides": {
