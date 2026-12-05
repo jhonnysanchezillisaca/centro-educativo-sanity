@@ -17,7 +17,7 @@ function ExternalLink({ href, children, newWindowLabel }) {
       href={stegaClean(href)}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline underline-offset-2 hover:no-underline"
+      className="text-teal underline decoration-1 underline-offset-4 hover:decoration-lime hover:decoration-2"
     >
       {children}
       <span className="sr-only"> {newWindowLabel}</span>
@@ -32,7 +32,11 @@ export default function ContactDetails({ contact, copy }) {
 
   return (
     <div>
-      {name && <h3 className="mb-2 font-semibold">{name}</h3>}
+      {name && (
+        <h3 className="mb-2 font-serif text-lg font-semibold leading-snug">
+          {name}
+        </h3>
+      )}
       {address && <p className="mb-2">{address}</p>}
       <ul className="space-y-1">
         {mapUrl && (
@@ -46,7 +50,7 @@ export default function ContactDetails({ contact, copy }) {
           <li>
             <a
               href={`mailto:${stegaClean(email)}`}
-              className="underline underline-offset-2 hover:no-underline"
+              className="text-teal underline decoration-1 underline-offset-4 hover:decoration-lime hover:decoration-2"
             >
               {email}
             </a>
@@ -56,7 +60,7 @@ export default function ContactDetails({ contact, copy }) {
           <li>
             <a
               href={phoneHref(phone)}
-              className="underline underline-offset-2 hover:no-underline"
+              className="text-teal underline decoration-1 underline-offset-4 hover:decoration-lime hover:decoration-2"
             >
               {phone}
             </a>

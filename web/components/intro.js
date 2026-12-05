@@ -1,19 +1,59 @@
+import { stegaClean } from '@sanity/client/stega'
+import { useRouter } from 'next/router'
+import Container from './container'
 import HeroImage from './hero-image'
+import { getLocale, getUiCopy } from '../lib/i18n'
 
-export default function Intro({ title, subtitle, mainImage }) {
+// Home page hero: subtitle as eyebrow, title, the site description as lead,
+// and contact buttons from the first contact in "Configuració del web".
+export default function Intro({ title, subtitle, lead, mainImage, contact }) {
+  const copy = getUiCopy(getLocale(useRouter().locale))
+  const whatsapp =
+    contact?.whatsapp && contact.phone
+      ? `https://wa.me/${stegaClean(contact.phone).replace(/\D/g, '')}`
+      : null
+  const map = contact?.mapUrl ? stegaClean(contact.mapUrl) : null
+
   return (
     <section>
-      <div className="mb-8 mt-8 flex flex-col items-center md:mb-12 md:flex-row md:justify-between">
-        <h1 className="text-center text-7xl font-bold leading-tight tracking-tighter md:pr-8 md:text-left md:text-8xl">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="mt-5 text-center text-lg md:pl-8 md:text-left">
-            {subtitle}
-          </p>
-        )}
-      </div>
-      <div className="mb-16 md:mb-20">
+      <Container className="grid gap-x-16 gap-y-6 pt-12 pb-10 md:grid-cols-[1.3fr_1fr] md:items-end md:pt-16">
+        <div>
+          {subtitle && (
+            <p className="mb-4 font-semibold text-teal">{subtitle}</p>
+          )}
+          <h1 className="heading-xl">{title}</h1>
+        </div>
+        <div className="space-y-6">
+          {lead && <p className="text-xl">{lead}</p>}
+          {(whatsapp || map) && (
+            <p className="flex flex-wrap gap-3">
+              {whatsapp && (
+                <a
+                  className="btn btn-primary"
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {copy.writeWhatsapp}
+                </a>
+              )}
+              {map && (
+                <a
+                  className="btn"
+                  href={map}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {contact.address
+                    ? `${contact.address} · ${copy.directions}`
+                    : copy.directions}
+                </a>
+              )}
+            </p>
+          )}
+        </div>
+      </Container>
+      <div className="mx-auto w-[min(100%-2.5rem,90rem)]">
         <HeroImage image={mainImage} title={title} />
       </div>
     </section>

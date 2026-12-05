@@ -1,3 +1,3 @@
 export default function SectionSeparator() {
-  return <hr className="border-accent-2 mt-20 mb-20" />
+  return <hr className="my-16 border-line md:my-20" />
 }

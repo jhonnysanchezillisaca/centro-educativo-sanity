@@ -1,21 +1,79 @@
 @import 'tailwindcss';
 
+/* Design tokens (roadmap step 4, direction "A · Barri" with the age path and
+   call-to-action card from "B"). Logo colours: teal #0090B0, lime #A0C008,
+   gold #F8B800. Teal and lime are too light for text on white, so text and
+   buttons use the darker `teal` / `teal-deep`; lime and gold are only used
+   for fills, rules and markers. */
 @theme {
-  --color-accent-1: #fafafa;
-  --color-accent-2: #eaeaea;
-  --color-accent-7: #333333;
-  --color-success: #0070f3;
-  --color-cyan: #79ffe1;
+  --color-ink: #1b2326;
+  --color-muted: #4c5a60;
+  --color-teal: #0a6378;
+  --color-teal-deep: #08485a;
+  --color-teal-logo: #0090b0;
+  --color-lime: #a0c008;
+  --color-lime-tint: #f2f6e1;
+  --color-gold: #f8b800;
+  --color-line: #e3e8ea;
+  --color-mist: #f4f7f8;
 
-  --spacing-28: 7rem;
-  --tracking-tighter: -0.04em;
-  --leading-tight: 1.2;
+  --container-page: 72rem;
+}
 
-  --text-5xl: 2.5rem;
-  --text-6xl: 2.75rem;
-  --text-7xl: 4.5rem;
-  --text-8xl: 6.25rem;
+/* Fonts are self-hosted by next/font in pages/_app.js, which defines the
+   --font-literata and --font-source-sans variables on the app root. `inline`
+   makes the utilities reference those variables directly. */
+@theme inline {
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+}
 
-  --shadow-small: 0 5px 10px rgb(0 0 0 / 12%);
-  --shadow-medium: 0 8px 30px rgb(0 0 0 / 12%);
+@layer base {
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal;
+  }
+
+  ::selection {
+    @apply bg-lime-tint;
+  }
+}
+
+@layer components {
+  /* Page width used by every section. */
+  .page-wrap {
+    @apply mx-auto w-[min(100%-2.5rem,var(--container-page))];
+  }
+
+  /* Small section label with the lime marker ("Qui som", "Què fem", …). */
+  .section-label {
+    @apply mb-4 flex items-center gap-2.5 text-[0.95rem] font-bold text-teal;
+  }
+
+  .section-label::before {
+    @apply inline-block h-1 w-7 bg-lime content-[''];
+  }
+
+  .heading-xl {
+    @apply font-serif text-[clamp(2.5rem,5.5vw,4.5rem)] leading-[1.05] font-semibold tracking-[-0.01em];
+  }
+
+  .heading-lg {
+    @apply font-serif text-[clamp(2rem,3.6vw,3rem)] leading-[1.1] font-semibold tracking-[-0.01em];
+  }
+
+  .btn {
+    @apply inline-block rounded border-[1.5px] border-teal px-4 py-2.5 font-semibold text-teal no-underline transition-colors hover:bg-teal hover:text-white;
+  }
+
+  .btn-primary {
+    @apply bg-teal text-white hover:border-teal-deep hover:bg-teal-deep;
+  }
+
+  .btn-light {
+    @apply border-white bg-white text-teal-deep hover:border-lime hover:bg-lime hover:text-ink;
+  }
 }

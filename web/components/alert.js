@@ -22,7 +22,7 @@ export default function Alert({ draftMode }) {
   if (!draftMode) return null
 
   return (
-    <div className="border-b border-accent-7 bg-accent-7 text-white">
+    <div className="bg-gold text-ink">
       <Container>
         <div className="py-2 text-center text-sm">
           {copy.previewMessage}{' '}
@@ -31,7 +31,7 @@ export default function Alert({ draftMode }) {
               <Link
                 href={`/api/draft-mode/disable?redirect=${encodeURIComponent(returnPath)}`}
                 prefetch={false}
-                className="underline transition-colors duration-200 hover:text-cyan"
+                className="font-semibold underline underline-offset-4"
               >
                 {copy.previewLink}
               </Link>{' '}

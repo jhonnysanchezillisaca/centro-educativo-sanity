@@ -1,12 +1,12 @@
 import { useQuery } from '@sanity/react-loader'
-import { toPlainText } from '@portabletext/toolkit'
 import { useRouter } from 'next/router'
-import ActivityCard from '../../components/activity-card'
+import ActivityCard, { activityExcerpt } from '../../components/activity-card'
 import Container from '../../components/container'
 import Layout from '../../components/layout'
 import PostBody from '../../components/post-body'
 import PostHeader from '../../components/post-header'
 import SectionSeparator from '../../components/section-separator'
+import SectionTitle from '../../components/sections/section-title'
 import { defaultLocale, getLocale, getUiCopy } from '../../lib/i18n'
 import { activitiesQuery, activitiesSlugsQuery } from '../../lib/queries'
 import {
@@ -23,11 +23,7 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
   if (!data?.activity) return null
 
   const { activity, moreActivities, settings, homeTitle, notification } = data
-  // Plain text since the activityExcerptToText migration; rich text before.
-  const description =
-    (typeof activity.excerpt === 'string'
-      ? activity.excerpt
-      : activity.excerpt && toPlainText(activity.excerpt)) || activity.subtitle
+  const description = activityExcerpt(activity) || activity.subtitle
 
   return (
     <Layout
@@ -40,8 +36,12 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
     >
       <Container>
         <article>
-          <PostHeader title={activity.title} coverImage={activity.coverImage} />
-          <div className="mx-auto max-w-2xl">
+          <PostHeader
+            title={activity.title}
+            subtitle={activity.subtitle}
+            coverImage={activity.coverImage}
+          />
+          <div className="max-w-2xl">
             <PostBody content={activity.content} />
           </div>
         </article>
@@ -49,10 +49,8 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
           <>
             <SectionSeparator />
             <section>
-              <h2 className="mb-8 text-5xl font-bold leading-tight tracking-tighter md:text-6xl">
-                {copy.moreActivities}
-              </h2>
-              <div className="mb-32 grid grid-cols-1 gap-x-6 gap-y-20 md:grid-cols-2 md:gap-x-8 md:gap-y-32">
+              <SectionTitle>{copy.moreActivities}</SectionTitle>
+              <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
                 {moreActivities.map((relatedActivity) => (
                   <ActivityCard
                     key={relatedActivity._id || relatedActivity.slug}

@@ -1,11 +1,10 @@
-// Heading shared by home page sections. Visual styling is revisited in roadmap
-// step 4; keep it in this one place.
+// Section heading: lime marker above a serif title.
 export default function SectionTitle({ children, className = '' }) {
   if (!children) return null
 
   return (
     <h2
-      className={`mb-4 text-4xl font-semibold leading-tight tracking-tight underline md:text-5xl ${className}`}
+      className={`heading-lg mb-8 before:mb-4 before:block before:h-1 before:w-7 before:bg-lime before:content-[''] ${className}`}
     >
       {children}
     </h2>

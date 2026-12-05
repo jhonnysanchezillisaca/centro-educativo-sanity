@@ -31,6 +31,13 @@ export const activity = defineType({
       type: 'localeString',
     }),
     defineField({
+      name: 'ages',
+      title: 'Edats',
+      description:
+        'Text curt que es mostra en gran a «Què fem», p. ex. «5–10 anys», «+15 anys» o «Adults».',
+      type: 'localeString',
+    }),
+    defineField({
       name: 'slug',
       title: 'Adreça web (slug)',
       description:

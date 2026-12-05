@@ -1,6 +1,7 @@
 import {BlockquoteIcon} from '@sanity/icons/Blockquote'
 import {DocumentsIcon} from '@sanity/icons/Documents'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
+import {HeartIcon} from '@sanity/icons/Heart'
 import {ImageIcon} from '@sanity/icons/Image'
 import {SplitHorizontalIcon} from '@sanity/icons/SplitHorizontal'
 import {TextIcon} from '@sanity/icons/Text'
@@ -171,6 +172,34 @@ export const columnsBlock = defineType({
   },
 })
 
+export const calloutBlock = defineType({
+  name: 'calloutBlock',
+  title: 'Crida a l’acció',
+  type: 'object',
+  icon: HeartIcon,
+  description: 'Requadre destacat amb un botó, p. ex. «Col·labora».',
+  fields: [
+    titleField(),
+    contentField(),
+    defineField({
+      name: 'linkLabel',
+      title: 'Text del botó',
+      description: 'Opcional. Per exemple, «Vull col·laborar». Sense text no es mostra el botó.',
+      type: 'localeString',
+    }),
+    defineField({
+      name: 'link',
+      title: 'Enllaç del botó',
+      description:
+        'Una adreça (https://…), una pàgina del web (/inspiracio), un correu (mailto:…) o «#contacte» per anar a la secció de contacte.',
+      type: 'url',
+      validation: (rule) =>
+        rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}),
+    }),
+  ],
+  preview: previewWithTitle('Crida a l’acció'),
+})
+
 export const contactBlock = defineType({
   name: 'contactBlock',
   title: 'Contacte',
@@ -205,6 +234,7 @@ export const sectionTypes = [
   quoteBlock,
   activityGrid,
   columnsBlock,
+  calloutBlock,
   contactBlock,
   postGrid,
 ]

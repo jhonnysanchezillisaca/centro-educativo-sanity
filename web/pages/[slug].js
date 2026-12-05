@@ -26,16 +26,16 @@ function PageContent({ draftMode, initial, locale, slug }) {
       site={{ settings, homeTitle, notification }}
       title={page.title}
     >
-      <Container>
-        <article className="mb-16">
+      <article>
+        <Container>
           <PostTitle>{page.title}</PostTitle>
-          <Sections
-            sections={page.sections}
-            posts={page.posts}
-            site={{ settings }}
-          />
-        </article>
-      </Container>
+        </Container>
+        <Sections
+          sections={page.sections}
+          posts={page.posts}
+          site={{ settings }}
+        />
+      </article>
     </Layout>
   )
 }

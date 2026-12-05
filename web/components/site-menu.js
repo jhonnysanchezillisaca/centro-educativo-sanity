@@ -18,7 +18,7 @@ export default function SiteMenu({ items }) {
 
   return (
     <nav aria-label={copy.mainMenu}>
-      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 font-semibold">
         {links.map((item) => {
           const href = `/${item.slug}`
           const current = router.asPath.split(/[?#]/)[0] === href
@@ -28,7 +28,7 @@ export default function SiteMenu({ items }) {
               <Link
                 href={href}
                 aria-current={current ? 'page' : undefined}
-                className={`underline-offset-4 hover:underline ${current ? 'underline' : ''}`}
+                className={`no-underline decoration-lime decoration-2 underline-offset-[6px] hover:text-teal hover:underline ${current ? 'text-teal underline' : ''}`}
               >
                 {item.title}
               </Link>

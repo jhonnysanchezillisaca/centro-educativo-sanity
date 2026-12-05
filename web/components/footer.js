@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { useRouter } from 'next/router'
 import ContactDetails from './contact-details'
 import Container from './container'
@@ -9,30 +10,31 @@ export default function Footer({ settings, siteName }) {
   const contacts = settings?.contacts?.filter(Boolean) ?? []
 
   return (
-    <footer className="mt-16 border-t border-accent-2 bg-accent-1">
-      <Container>
-        <div className="py-12">
-          <p className="mb-8 text-2xl font-bold tracking-tight">{siteName}</p>
-          {contacts.length > 0 && (
-            <section aria-labelledby="footer-contact">
-              <h2 id="footer-contact" className="sr-only">
-                {copy.contact}
-              </h2>
-              <div className="grid gap-8 md:grid-cols-2">
-                {contacts.map((contact) => (
-                  <ContactDetails
-                    key={contact._key}
-                    contact={contact}
-                    copy={copy}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+    <footer className="mt-24 border-t-4 border-lime bg-mist py-16 text-base">
+      <Container className="grid gap-12 md:grid-cols-[1fr_2.3fr]">
+        <div>
+          <Image src="/logo.png" alt="" width={56} height={56} />
+          <p className="mt-3 font-serif text-2xl font-semibold">{siteName}</p>
           {settings?.footerNote && (
-            <p className="mt-8 text-gray-600">{settings.footerNote}</p>
+            <p className="mt-1 text-muted">{settings.footerNote}</p>
           )}
         </div>
+        {contacts.length > 0 && (
+          <section aria-labelledby="footer-contact">
+            <h2 id="footer-contact" className="sr-only">
+              {copy.contact}
+            </h2>
+            <div className="grid gap-10 sm:grid-cols-2">
+              {contacts.map((contact) => (
+                <ContactDetails
+                  key={contact._key}
+                  contact={contact}
+                  copy={copy}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </Container>
     </footer>
   )

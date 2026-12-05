@@ -52,6 +52,7 @@ export const uiCopy = {
     contact: 'Contacte',
     mainMenu: 'Menú principal',
     directions: 'Com arribar',
+    writeWhatsapp: 'Escriu-nos per WhatsApp',
     opensNewWindow: '(s’obre en una finestra nova)',
   },
   es: {
@@ -74,6 +75,7 @@ export const uiCopy = {
     contact: 'Contacto',
     mainMenu: 'Menú principal',
     directions: 'Cómo llegar',
+    writeWhatsapp: 'Escríbenos por WhatsApp',
     opensNewWindow: '(se abre en una ventana nueva)',
   },
 }

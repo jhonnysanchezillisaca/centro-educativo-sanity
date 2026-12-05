@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router'
 import ContactDetails from '../contact-details'
+import Container from '../container'
 import PostBody from '../post-body'
 import SectionTitle from './section-title'
 import { getLocale, getUiCopy } from '../../lib/i18n'
@@ -12,16 +13,22 @@ export default function ContactSection({ section, site }) {
   if (contacts.length === 0 && !section.intro?.length) return null
 
   return (
-    <section className="mx-auto max-w-5xl">
-      <SectionTitle>{section.title}</SectionTitle>
-      <PostBody content={section.intro} />
-      {contacts.length > 0 && (
-        <div className="mt-6 grid gap-8 text-lg md:grid-cols-2 md:px-3">
-          {contacts.map((contact) => (
-            <ContactDetails key={contact._key} contact={contact} copy={copy} />
-          ))}
-        </div>
-      )}
+    <section id={section._key} className="py-16 md:py-24">
+      <Container>
+        <SectionTitle>{section.title}</SectionTitle>
+        <PostBody content={section.intro} className="max-w-3xl" />
+        {contacts.length > 0 && (
+          <div className="mt-10 grid gap-10 md:grid-cols-2">
+            {contacts.map((contact) => (
+              <ContactDetails
+                key={contact._key}
+                contact={contact}
+                copy={copy}
+              />
+            ))}
+          </div>
+        )}
+      </Container>
     </section>
   )
 }

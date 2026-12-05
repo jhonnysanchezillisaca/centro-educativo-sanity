@@ -29,6 +29,7 @@
 - Presentation uses `/api/draft-mode/enable` with `validatePreviewUrl` and `/api/draft-mode/disable`; there is no shared preview secret. The Studio needs `SANITY_STUDIO_PREVIEW_URL`, while this app needs `NEXT_PUBLIC_SANITY_STUDIO_URL` and `SANITY_API_TOKEN`.
 - `components/sanity-visual-editing.js` enables overlays and `useLiveMode` only in Draft Mode. Preserve dynamic import in `pages/_app.js` so preview dependencies stay out of normal rendering. The legacy `/api/preview`, `/api/exit-preview`, and `resolveProductionUrl.js` flow is removed.
 - Dynamic post/activity content is keyed by `slug` so same-route navigation cannot reuse the previous loader snapshot. Use `stegaClean` for values rendered into `<head>` or image `alt` attributes, but leave visible text encoded for overlays.
+- Design (roadmap step 4): tokens and component classes live in `styles/index.css` (`@theme`; fonts via `@theme inline` from the `next/font` variables set in `pages/_app.js`). Use the tokens (`text-ink`, `bg-teal-deep`, `bg-lime-tint`, `heading-lg`, `btn`, …), not raw grays or hex values. Lime and gold are for fills and markers only; they fail contrast as text on white. The logo is `public/logo.png`.
 - Tailwind theme customizations live in `styles/index.css` using `@theme`. Source detection is automatic. CSS modules that use `@apply` need `@reference "../styles/index.css"` with the correct relative path.
 
 <!-- BEGIN:nextjs-agent-rules -->

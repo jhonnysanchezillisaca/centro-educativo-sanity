@@ -28,12 +28,13 @@ export default function Notification({ content, url }) {
   const hasUrl = typeof url === 'string' && url.length > 0
   const internal = hasUrl && isInternalUrl(url)
   const external = hasUrl && isExternalUrl(url)
-  const className = 'underline transition-colors duration-200 hover:text-cyan'
+  const className =
+    'underline decoration-lime decoration-2 underline-offset-4 hover:text-lime'
 
   return (
-    <div className="border-b border-accent-7 bg-accent-7 text-white">
+    <div className="bg-teal-deep text-white">
       <Container>
-        <div className="py-3 text-center">
+        <p className="py-2 text-center text-[0.95rem]">
           {internal ? (
             <Link href={url} className={className}>
               {text}
@@ -51,7 +52,7 @@ export default function Notification({ content, url }) {
           ) : (
             text
           )}
-        </div>
+        </p>
       </Container>
     </div>
   )

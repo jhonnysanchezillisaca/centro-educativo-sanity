@@ -39,6 +39,7 @@ const activityCardFields = `
   _id,
   "title": title[$locale],
   "subtitle": subtitle[$locale],
+  "ages": ages[$locale],
   "excerpt": excerpt[$locale],
   "coverImage": coverImage ${imageProjection},
   "slug": slug.current,
@@ -158,6 +159,11 @@ export const sectionsProjection = `[]{
       "title": title[$locale],
       "content": content[$locale] ${portableTextProjection},
     },
+  },
+  _type == "calloutBlock" => {
+    "content": content[$locale] ${portableTextProjection},
+    "linkLabel": linkLabel[$locale],
+    link,
   },
   _type == "contactBlock" => {
     "intro": intro[$locale] ${portableTextProjection},

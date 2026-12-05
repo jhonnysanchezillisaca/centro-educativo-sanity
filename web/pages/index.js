@@ -1,5 +1,4 @@
 import { useQuery } from '@sanity/react-loader'
-import Container from '../components/container'
 import Intro from '../components/intro'
 import Layout from '../components/layout'
 import Sections from '../components/sections'
@@ -33,18 +32,17 @@ function IndexContent({
       description={home.subtitle}
       draftMode={draftMode}
       ogImage={home.mainImage}
-      showHeader={false}
       site={site}
       title={home.title}
     >
-      <Container>
-        <Intro
-          title={home.title}
-          subtitle={home.subtitle}
-          mainImage={home.mainImage}
-        />
-        <Sections sections={home.sections} posts={allPosts} site={site} />
-      </Container>
+      <Intro
+        title={home.title}
+        subtitle={home.subtitle}
+        lead={site?.settings?.description}
+        mainImage={home.mainImage}
+        contact={site?.settings?.contacts?.[0]}
+      />
+      <Sections sections={home.sections} posts={allPosts} site={site} />
     </Layout>
   )
 }

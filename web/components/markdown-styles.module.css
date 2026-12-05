@@ -1,44 +1,94 @@
 @reference "../styles/index.css";
 
+/* Rich text (Portable Text) rendered by components/post-body.js. */
 .markdown {
-  @apply text-lg leading-relaxed;
+  @apply text-lg leading-[1.7];
 }
 
 .markdown p,
 .markdown ul,
 .markdown ol,
-.markdown blockquote {
-  @apply my-6;
+.markdown blockquote,
+.markdown figure {
+  @apply my-5;
 }
 
-.markdown blockquote {
-  @apply border-l-4 border-gray-300 pl-4 italic text-gray-600;
+.markdown > :first-child {
+  @apply mt-0;
+}
+
+.markdown > :last-child {
+  @apply mb-0;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  @apply mt-10 mb-3 font-serif leading-snug font-semibold;
 }
 
 .markdown h1 {
-  @apply mt-8 mb-4 text-4xl leading-snug font-semibold;
+  @apply text-4xl;
 }
 
 .markdown h2 {
-  @apply mt-8 mb-4 text-3xl leading-snug font-semibold;
+  @apply text-3xl;
 }
 
 .markdown h3 {
-  @apply mt-8 mb-4 text-2xl leading-snug;
+  @apply text-2xl;
 }
 
 .markdown h4 {
-  @apply mt-8 mb-4 text-xl leading-snug;
+  @apply text-xl;
+}
+
+.markdown blockquote {
+  @apply border-l-4 border-lime pl-5 font-serif text-xl italic;
 }
 
 .markdown ul {
-  @apply ml-12 list-disc space-y-2;
+  @apply ml-6 list-disc space-y-2 marker:text-teal;
 }
 
 .markdown ol {
-  @apply ml-12 list-decimal space-y-2;
+  @apply ml-6 list-decimal space-y-2 marker:text-teal;
 }
 
 .markdown a {
-  @apply underline;
+  @apply text-teal underline decoration-1 underline-offset-4 hover:decoration-lime hover:decoration-2;
+}
+
+.markdown strong {
+  @apply font-semibold;
+}
+
+/* First paragraph as a large serif lead. */
+.lead > p:first-child {
+  @apply mb-8 max-w-4xl font-serif text-[clamp(1.25rem,2vw,1.6rem)] leading-[1.4] font-medium;
+}
+
+/* With 3+ blocks, the blocks after the lead flow in two columns. */
+@media (min-width: 768px) {
+  .columns:has(> :nth-child(3)) {
+    @apply grid grid-cols-2 gap-x-12;
+  }
+
+  .columns:has(> :nth-child(3)) > :first-child {
+    @apply col-span-2;
+  }
+
+  .columns:has(> :nth-child(3)) > * {
+    @apply my-0 mb-5;
+  }
+}
+
+/* On dark (teal) backgrounds. */
+.onDark a {
+  @apply text-white decoration-lime;
+}
+
+.onDark blockquote {
+  @apply border-gold;
 }

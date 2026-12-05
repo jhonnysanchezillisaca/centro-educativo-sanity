@@ -8,32 +8,36 @@ export default function LanguageSwitcher({ availableLocales = locales }) {
   const copy = getUiCopy(currentLocale)
 
   return (
-    <nav aria-label={copy.languageSwitcherLabel} className="flex justify-end">
-      <ul className="inline-flex overflow-hidden rounded-full border border-gray-300 bg-white text-xs font-bold uppercase tracking-wide">
+    <nav aria-label={copy.languageSwitcherLabel}>
+      <ul className="flex gap-3 text-sm font-semibold uppercase">
         {locales.map((locale) => {
-          const isCurrentLocale = locale === currentLocale
-          const targetIsAvailable = availableLocales.includes(locale)
+          const label = (
+            <>
+              <span aria-hidden="true">{locale}</span>
+              <span className="sr-only">{localeLabels[locale]}</span>
+            </>
+          )
 
           return (
-            <li key={locale}>
-              {isCurrentLocale ? (
+            <li key={locale} lang={locale}>
+              {locale === currentLocale ? (
                 <span
                   aria-current="page"
-                  className="block bg-accent-7 px-3 py-1 text-cyan"
+                  className="text-teal underline decoration-lime decoration-2 underline-offset-[6px]"
                 >
-                  {localeLabels[locale]}
+                  {label}
                 </span>
               ) : (
                 <Link
                   href={
-                    targetIsAvailable
+                    availableLocales.includes(locale)
                       ? { pathname: router.pathname, query: router.query }
                       : '/'
                   }
                   locale={locale}
-                  className="block px-3 py-1 text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                  className="text-muted no-underline hover:text-teal"
                 >
-                  {localeLabels[locale]}
+                  {label}
                 </Link>
               )}
             </li>

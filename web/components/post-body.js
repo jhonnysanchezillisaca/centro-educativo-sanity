@@ -37,10 +37,10 @@ function RichTextImage({ value }) {
         placeholder={image.blurDataURL ? 'blur' : 'empty'}
         blurDataURL={image.blurDataURL}
         alt={stegaClean(value.alt || '')}
-        className="h-auto w-full bg-gray-100"
+        className="h-auto w-full bg-mist"
       />
       {value.caption && (
-        <figcaption className="mt-2 text-center text-sm text-gray-600">
+        <figcaption className="mt-2 text-center text-sm text-muted">
           {value.caption}
         </figcaption>
       )}
@@ -82,13 +82,33 @@ const components = {
   },
 }
 
-export default function PostBody({ content }) {
+/**
+ * Rich text. Options: `lead` (first paragraph as a large serif lead),
+ * `columns` (with 3+ blocks, the rest in two columns), `onDark` (on teal).
+ */
+export default function PostBody({
+  content,
+  lead = false,
+  columns = false,
+  onDark = false,
+  className = '',
+}) {
   if (!content || (Array.isArray(content) && content.length === 0)) {
     return null
   }
 
+  const classes = [
+    markdownStyles.markdown,
+    lead && markdownStyles.lead,
+    columns && markdownStyles.columns,
+    onDark && markdownStyles.onDark,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <div className={`max-w-6xl text-lg mx-auto ${markdownStyles.markdown}`}>
+    <div className={classes}>
       {typeof content === 'string' ? (
         <p>{content}</p>
       ) : (

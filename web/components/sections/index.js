@@ -1,4 +1,5 @@
 import ActivityGridSection from './activity-grid-section'
+import CalloutSection from './callout-section'
 import ColumnsSection from './columns-section'
 import ContactSection from './contact-section'
 import PostGridSection from './post-grid-section'
@@ -7,9 +8,11 @@ import TextSection from './text-section'
 import TextWithImageSection from './text-with-image-section'
 
 // Sanity `_type` (studio/schemas/sections.ts) -> component. Every component
-// receives { section, posts, site }.
+// receives { section, posts, site }, renders its own full-width wrapper and
+// uses the section `_key` as its anchor id (e.g. #contacte).
 const sectionComponents = {
   activityGrid: ActivityGridSection,
+  calloutBlock: CalloutSection,
   columnsBlock: ColumnsSection,
   contactBlock: ContactSection,
   postGrid: PostGridSection,
@@ -19,21 +22,17 @@ const sectionComponents = {
 }
 
 export default function Sections({ sections, posts, site }) {
-  return (
-    <div className="space-y-12 md:space-y-16">
-      {sections?.map((section) => {
-        const Component = sectionComponents[section?._type]
-        if (!Component) return null
+  return sections?.map((section) => {
+    const Component = sectionComponents[section?._type]
+    if (!Component) return null
 
-        return (
-          <Component
-            key={section._key}
-            section={section}
-            posts={posts}
-            site={site}
-          />
-        )
-      })}
-    </div>
-  )
+    return (
+      <Component
+        key={section._key}
+        section={section}
+        posts={posts}
+        site={site}
+      />
+    )
+  })
 }

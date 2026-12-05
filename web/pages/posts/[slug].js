@@ -36,17 +36,19 @@ function PostContent({ draftMode, initial, locale, slug }) {
             coverImage={post.coverImage}
             date={post.date}
           />
-          <div className="mx-auto max-w-2xl">
+          <div className="max-w-2xl">
             <PostBody content={post.content} />
           </div>
         </article>
-        {morePosts.length > 0 && (
-          <>
-            <SectionSeparator />
-            <MoreStories posts={morePosts} />
-          </>
-        )}
       </Container>
+      {morePosts.length > 0 && (
+        <>
+          <Container>
+            <SectionSeparator />
+          </Container>
+          <MoreStories posts={morePosts} />
+        </>
+      )}
     </Layout>
   )
 }
