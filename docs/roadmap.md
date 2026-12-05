@@ -15,7 +15,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done except the `author` decision (see 3c)          |
-| 4    | Visual redesign                                                   | Implemented: A with B's age path and callout (4.2)  |
+| 4    | Visual redesign                                                   | Done: A with B's age path and callout (4.2)         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
 Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came first because steps 2 and 3 change the schema and the queries together.
@@ -179,7 +179,8 @@ Also in this step:
 - Shell: `site-header.js` (logo `public/logo.png` — replace this file with the high-quality logo; also `public/favicon/*` and `public/favicon.ico`), notification bar, language switcher, menu, footer.
 - Sections render full width with their own wrapper and use `_key` as anchor id. Home hero (`intro.js`): subtitle as eyebrow, title, settings description as lead, WhatsApp / "Com arribar" buttons from the first contact.
 - Content model additions: `activity.ages` ("Edats", shown large in the age path) and the `calloutBlock` section ("Crida a l'acció": title, text, button label + link). `migrations/designContent.ts` set the ages and replaced the "Col·labora | Contacte" columns with a callout (button to `#contacte`) and a `contactBlock` (contacts from the settings).
-- Possible follow-ups: higher-quality logo (owner), Lighthouse pass on the deployed site, optional vertical age line on mobile.
+- Deployed 2026-12-05; `designContent` ran after the backup `studio/backups/production-20261205-1532.tar.gz`. Lighthouse on the live home page: Accessibility 100, Best Practices 100, SEO 100.
+- Possible follow-ups: higher-quality logo (owner: replace `web/public/logo.png` and the favicons), optional vertical age line on mobile.
 
 Constraints agreed with the owner:
 
