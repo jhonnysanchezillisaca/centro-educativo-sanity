@@ -159,20 +159,6 @@ export const homeQuery = `
   "title": title[$locale],
   "subtitle": subtitle[$locale],
   "mainImage": mainImage ${imageProjection},
-  "section1Title": section1Title[$locale],
-  "section1Content": section1Content[$locale] ${portableTextProjection},
-  "section2Title": section2Title[$locale],
-  "section2Activities": section2Activities[]->{
-    ${activityCardFields}
-  },
-  "section3Title": section3Title[$locale],
-  "section3Content": section3Content[$locale] ${portableTextProjection},
-  "section3Image": section3Image ${imageProjection},
-  "section4Title": section4Title[$locale],
-  "section4Content": section4Content[$locale] ${portableTextProjection},
-  "section5Title": section5Title[$locale],
-  "section5Content": section5Content[$locale] ${portableTextProjection},
-  "moreStoriesTitle": moreStoriesTitle[$locale],
   "sections": sections ${sectionsProjection},
   "availableLocales": availableLocales,
 }`
