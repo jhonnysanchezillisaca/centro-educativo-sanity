@@ -1,6 +1,6 @@
 import {defineField, defineType} from 'sanity'
 
-// Currently not rendered by the website; see docs/roadmap.md in the frontend repo.
+// Currently not rendered by the website; see docs/roadmap.md at the repo root.
 export const author = defineType({
   name: 'author',
   type: 'document',

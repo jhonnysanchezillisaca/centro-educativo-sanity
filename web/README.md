@@ -6,7 +6,7 @@ A Catalan and Spanish educational centre website built with Next.js 16 (Pages Ro
 
 - Node.js 24 or newer (see `.nvmrc`)
 - A Sanity project and dataset
-- A separate Sanity Studio for managing content; the Studio is not contained in this repository
+- The Sanity Studio in [`../studio`](../studio) for managing content
 
 ## Setup
 
@@ -59,13 +59,13 @@ The frontend expects these Sanity document types:
 
 The site serves Catalan at the unprefixed URLs and Spanish under `/es`. Slugs, images, dates, authors, and activity references are shared between languages. Sanity stores localized text in `localeString` and `localePortableText` objects, and every localized document has an `availableLocales` array. The frontend only renders a language listed in that array, so incomplete translations stay private.
 
-GROQ projections live in `lib/queries.js`. Keep them aligned with the Studio schema in `../centro-educativo-sbd-cms/schemas`.
+GROQ projections live in `lib/queries.js`. Keep them aligned with the Studio schema in [`../studio/schemas`](../studio/schemas).
 
-Pages use incremental static regeneration with a 60-second revalidation interval as a fallback. A signed Sanity webhook calls `/api/revalidate` on publish, which regenerates every page in both languages so changes appear within seconds; setup is in [`docs/roadmap.md`](docs/roadmap.md#13-deployment-actions-manual-once). The Sanity API CDN is disabled so regenerations read from the origin. Dynamic routes use blocking fallback rendering and return a real 404 when a slug does not exist. A production build therefore needs network access and valid public Sanity configuration, but does not need the preview token.
+Pages use incremental static regeneration with a 60-second revalidation interval as a fallback. A signed Sanity webhook calls `/api/revalidate` on publish, which regenerates every page in both languages so changes appear within seconds; setup is in [`docs/roadmap.md`](../docs/roadmap.md#13-deployment-actions-manual-once). The Sanity API CDN is disabled so regenerations read from the origin. Dynamic routes use blocking fallback rendering and return a real 404 when a slug does not exist. A production build therefore needs network access and valid public Sanity configuration, but does not need the preview token.
 
 ## Draft Mode and Presentation
 
-The separate Studio is configured for Presentation with `/api/draft-mode/enable` and `/api/draft-mode/disable`. The enable endpoint validates Sanity's short-lived signed preview secret, so no shared `SANITY_PREVIEW_SECRET` is used.
+The Studio (`../studio`) is configured for Presentation with `/api/draft-mode/enable` and `/api/draft-mode/disable`. The enable endpoint validates Sanity's short-lived signed preview secret, so no shared `SANITY_PREVIEW_SECRET` is used.
 
 For local preview:
 
@@ -79,4 +79,4 @@ For production, set `NEXT_PUBLIC_SANITY_STUDIO_URL` to the deployed Studio URL, 
 
 ## Roadmap
 
-Planned improvements and their status are tracked in [`docs/roadmap.md`](docs/roadmap.md).
+Planned improvements and their status are tracked in [`docs/roadmap.md`](../docs/roadmap.md).

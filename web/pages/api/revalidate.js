@@ -3,7 +3,7 @@ import { localizedPath, locales } from '../../lib/i18n'
 import { sanityClient } from '../../lib/sanity.server'
 
 // Called by a Sanity GROQ webhook on publish/unpublish/delete so changes appear
-// immediately instead of after the 60 s ISR window. Setup: docs/roadmap.md.
+// immediately instead of after the 60 s ISR window. Setup: docs/roadmap.md (repo root).
 //
 // The site is small and the notification and post lists appear on many pages,
 // so every page is regenerated in every locale rather than tracking

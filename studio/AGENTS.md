@@ -1,20 +1,20 @@
 # AGENTS.md
 
-## Roadmap
+## Repository
 
-- The multi-step improvement plan for the Studio and the website lives in the frontend repo: `../centro-educativo-sanity/docs/roadmap.md`. Read its Status table before larger changes and update it with the work.
+- This app lives in `studio/` of a repository that also holds the website (`../web`). Read the root `AGENTS.md` and `../docs/roadmap.md` (improvement plan; update it with the work) before larger changes. Run commands from `studio/`.
 
 ## Commands and verification
 
 - Use npm only; do not reintroduce Yarn or a second lockfile. Commit the generated `package-lock.json` after installing/updating dependencies.
 - `npm run dev` (or `npm start`) starts the Studio. Node 22.12+ is required; `.nvmrc` selects Node 24. On macOS, use `CHOKIDAR_USEPOLLING=true npm run dev` if Chokidar 5 crashes with `EMFILE`.
 - `npm run typecheck` runs TypeScript validation. After schema changes also run `npx sanity schema validate` and `npx sanity documents validate -y` (read-only; checks existing content against the new rules). `npm run check` runs typecheck followed by a production build; there is no unit test or lint suite.
-- `npm run build` writes the Vercel bundle to ignored `public/`, not the usual Sanity default `dist/`.
+- `npm run build` writes the Vercel bundle to ignored `public/`, not the usual Sanity default `dist/`. Vercel deploys it from Root Directory `studio` on every push to `main` (skipped when `studio/` is unchanged).
 
 ## Architecture and content contracts
 
 - This is Sanity Studio v6 with React 19 and TypeScript. `sanity.config.ts` is the entrypoint; register every schema in `schemas/index.ts`. The removed `sanity.json` and `part:` APIs were v2-only.
-- The separate Next.js frontend consumes schema type/field names through GROQ. Preserve `post`, `activity`, `homePage`, `notification`, and `author`, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
+- The Next.js website in `../web` consumes schema type/field names through GROQ (`../web/lib/queries.js`); change both in the same commit. Preserve `post`, `activity`, `homePage`, `notification`, and `author`, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
 - All environments use project `dlz5307s`, dataset `production`; local edits affect live content. Vision is enabled only in development.
 
 ## Presentation and environments

@@ -1,0 +1,5 @@
+# Each app also has its own .gitignore (web/.gitignore, studio/.gitignore).
+node_modules/
+.DS_Store
+.env*.local
+.vercel

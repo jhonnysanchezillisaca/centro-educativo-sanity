@@ -2,7 +2,7 @@
 
 ## Current status
 
-The Studio v6 deployment includes Presentation and document-to-route mapping. The separate Next.js frontend (`centro-educativo-sanity`) still uses the legacy preview flow, so Presentation will not work until the frontend changes below are deployed.
+The Studio v6 deployment includes Presentation and document-to-route mapping. The Next.js frontend (now `web/` in this repository) still uses the legacy preview flow, so Presentation will not work until the frontend changes below are deployed.
 
 Studio configuration:
 
@@ -17,13 +17,13 @@ The old shared `SANITY_PREVIEW_SECRET` was nonfunctional and is not used by the 
 
 ## 1. Update the frontend dependencies
 
-In `centro-educativo-sanity`:
+In the frontend (`web/`):
 
 ```bash
-npm install next-sanity @sanity/visual-editing @sanity/react-loader @sanity/preview-url-secret
+npm install @sanity/visual-editing @sanity/react-loader @sanity/preview-url-secret styled-components
 ```
 
-Follow Sanity's [Next.js Pages Router guide](https://www.sanity.io/docs/visual-editing/visual-editing-with-next-js-pages-router), not the App Router guide.
+The frontend already uses `@sanity/client` directly, so the larger `next-sanity` integration is not required. Follow Sanity's [Next.js Pages Router guide](https://www.sanity.io/docs/visual-editing/visual-editing-with-next-js-pages-router), not the App Router guide.
 
 ## 2. Configure environment variables
 

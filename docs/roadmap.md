@@ -1,6 +1,6 @@
 # Improvement roadmap
 
-Living plan for the website (`centro-educativo-sanity`, this repo) and the Sanity Studio (`../centro-educativo-sbd-cms`). It is written so that work can resume from this file alone: read **Status**, then the first step that is not done. Update the status and the step's checklist in the same commit as the work.
+Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this repository. It is written so that work can resume from this file alone: read **Status**, then the first step that is not done. Update the status and the step's checklist in the same commit as the work.
 
 ## Goals
 
@@ -16,21 +16,21 @@ Living plan for the website (`centro-educativo-sanity`, this repo) and the Sanit
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Not started                                         |
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Not started                                         |
 | 4    | Visual redesign                                                   | Not started                                         |
-| 5    | Merge both repos into one, Sanity TypeGen, two Vercel projects    | Not started                                         |
+| 5    | Merge both repos into one, two Vercel projects (done before 2)    | Code done, **Vercel switch-over pending** (see 5.2) |
 
-Step 5 can be done earlier: steps 2 and 3 each change the schema and the queries together, which is easier in one repository.
+Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came first because steps 2 and 3 change the schema and the queries together.
 
 ## Ground rules
 
-- Both repos deploy to Vercel on every push to `main`. **A commit to `main` is a production deploy.** Use a branch for preview deployments when a change needs checking first.
-- There is one dataset (`production`), also used locally. Schema changes are safe to deploy at any time; **data migrations are not**: back up first (`npx sanity dataset export production ./backups/production-$(date +%Y%m%d).tar.gz` in the Studio repo), dry-run, then run.
+- Both Vercel projects (website from `web/`, Studio from `studio/`) deploy on every push to `main`. **A push to `main` is a production deploy.** Use a branch for preview deployments when a change needs checking first.
+- There is one dataset (`production`), also used locally. Schema changes are safe to deploy at any time; **data migrations are not**: back up first (`npx sanity dataset export production ./backups/production-$(date +%Y%m%d).tar.gz` in `studio/`), dry-run, then run.
 - Prefer additive changes: add new fields, migrate data, deploy a frontend that reads both shapes, and only then remove the old fields. The frontend must never break if the Studio is deployed first, or vice versa.
 - Studio labels and descriptions are written in Catalan for the editors; code, comments and docs stay in English.
-- Verify with `npm run check` in each repo, `npx sanity schema validate` and `npx sanity documents validate -y` in the Studio.
+- Verify with `npm run check` at the root (both apps), plus `npx sanity schema validate` and `npx sanity documents validate -y` in `studio/` after schema changes.
 
 ## Step 1: editor quick wins (code done)
 
-### 1.1 Studio (`../centro-educativo-sbd-cms`)
+### 1.1 Studio (`studio/`)
 
 - Catalan Studio UI (`@sanity/locale-ca-es`); editors can switch language from their profile menu.
 - All type, field and menu labels in Catalan with descriptions. Studio menu: Pàgina d'inici, Avís, Activitats (Què fem), Publicacions (Vida comunitària), Autors/es. Type names (`post`, `activity`, …) are unchanged.
@@ -40,7 +40,7 @@ Step 5 can be done earlier: steps 2 and 3 each change the schema and the queries
 - Singletons (home page, notification): delete, duplicate and unpublish actions removed; they cannot be created from the "new document" menu.
 - Notification: `enabled` toggle (missing value = shown), optional `startsAt`/`endsAt`, link accepts relative paths (`/posts/…`), `mailto:` and `tel:`.
 
-### 1.2 Website (this repo)
+### 1.2 Website (`web/`)
 
 - `lib/queries.js`: image projection resolves `"alt": alt[$locale]`; the notification is filtered by `enabled != false` and the time window.
 - `components/hero-image.js` uses the image description before falling back to the title.
@@ -51,7 +51,7 @@ Step 5 can be done earlier: steps 2 and 3 each change the schema and the queries
 
 1. Generate a secret: `openssl rand -hex 32`.
 2. Vercel → website project → Settings → Environment Variables: add `SANITY_REVALIDATE_SECRET` (Production, and Preview if wanted).
-3. Push the website, then the Studio, to `main` (either order works).
+3. ~~Push both apps~~ (done 2026-12-05).
 4. sanity.io/manage → project `dlz5307s` → API → Webhooks → Create webhook:
    - URL: `https://<production domain>/api/revalidate`
    - Dataset: `production`; Trigger on: Create, Update, Delete
@@ -68,6 +68,8 @@ Step 5 can be done earlier: steps 2 and 3 each change the schema and the queries
 - No post has a `date`, so ordering falls back to `_updatedAt` and **editing a post moves it to the top**. The same applies to "more activities". Fixed in step 3 (manual ordering).
 
 ## Step 2: site settings, footer, contact details
+
+Paths in steps 2–4 are relative to `web/` (website) or `studio/` (Studio).
 
 Goal: one place for information that is now hardcoded (`lib/i18n.js` `defaultTitle`/`defaultDescription`) or typed as rich text (the "Contacte" section).
 
@@ -135,37 +137,26 @@ Direction:
 
 Process: first 2–3 static HTML mock-ups of the home page with real content (scratch folder, not committed) for the owner to choose from, then implement on the block components from step 3. Check accessibility (contrast, focus states) with Lighthouse.
 
-## Step 5: one repository
+## Step 5: one repository (code done)
 
-Goal: schema and query changes in the same commit; typed GROQ.
+### 5.1 What changed
 
-Layout (no npm workspaces needed; each app keeps its own lockfile, which matches how Vercel builds them today):
+- The website repository (`centro-educativo-sanity`) is now the monorepo. Website files moved to `web/` (history kept, `git log --follow` works); the Studio was imported into `studio/` with `git subtree add` from its `master` branch (full history).
+- No npm workspaces: each app keeps its own lockfile and `node_modules`. The root `package.json` only has convenience scripts (`install:all`, `dev:web`, `dev:studio`, `check`).
+- `web/vercel.json` and `studio/vercel.json` have `ignoreCommand: [ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`. It skips the build (exit 0) only when the app's folder is unchanged since the last successful deployment of that branch; with no previous SHA, an unknown SHA (shallow clone, other repo) or any error it builds.
+- Root `AGENTS.md`/`README.md` describe the layout; each app keeps its own `AGENTS.md`/`README.md`.
+- TypeGen was tried and **not adopted**: TypeGen reads the localization pattern `field[$locale]` as an array filter, so every localized field gets a wrong type, and it exits 0 on GROQ syntax errors. `next build` already runs every query against the dataset. Revisit only if queries stop using `[$locale]` (e.g. `coalesce(select(...))`) or the website moves to TypeScript.
 
-```
-/web      ← this repo's current contents
-/studio   ← ../centro-educativo-sbd-cms
-/docs     ← roadmap and shared docs
-AGENTS.md
-```
+### 5.2 Vercel switch-over (manual, once)
 
-Procedure (keeps both histories):
+The website project already builds from this repository; the Studio project builds from the old `centro-educativo-sbd-cms` repository (branch `master`). Until these settings change, a push of the merged `main` makes the website build fail (no Next.js app at the root), which is harmless: production keeps serving the last good deployment.
 
-1. In this repo on a branch: `git mv` everything into `web/` (except `.gitignore` adjustments, `docs/`).
-2. `git remote add studio ../centro-educativo-sbd-cms && git fetch studio`, then `git merge --allow-unrelated-histories studio/main` on a branch in which the studio files were first moved into `studio/` (or use `git subtree add --prefix=studio studio main`).
-3. Merge `AGENTS.md`/README files; update paths in docs.
-
-Vercel (both projects already exist):
-
-- Website project: Settings → Build & Deployment → Root Directory = `web`.
-- Studio project: Settings → Git → connect to the merged repository; Root Directory = `studio`; output stays `public` (from `studio/vercel.json`).
-- Both: enable "Skip deployments when there are no changes to the root directory", or set the Ignored Build Step to `git diff --quiet HEAD^ HEAD -- .`, so a website-only commit does not redeploy the Studio.
-- Set the root-directory change and the push in quick succession; until both are done, pushes to `main` build from the wrong directory. Archive the old Studio repository afterwards.
-
-TypeGen:
-
-- In `studio/`: `sanity schema extract` and `sanity typegen generate` with `sanity-typegen.json` pointing `path` at `../web/lib/**/*.js` and `generates` at `../web/lib/sanity.types.ts`.
-- Wrap queries with `defineQuery` from `groq` so TypeGen finds them; the website stays JavaScript and can use the types through JSDoc (`@type {import('./sanity.types').HomeQueryResult}`) and `// @ts-check`.
-- Add `npm run typegen` and run it in `check`.
+1. Website project → Settings → Build and Deployment → Root Directory: `web` → Save.
+2. Push the merged `main`. The website builds from `web/`.
+3. Studio project → Settings → Git → disconnect `centro-educativo-sbd-cms`, connect `centro-educativo-sanity`; Production Branch: `main` (was `master`). Settings → Build and Deployment → Root Directory: `studio`. Keep the environment variable `SANITY_STUDIO_PREVIEW_URL`.
+4. Studio project → Deployments → Redeploy the latest `main` commit (or push any change in `studio/`).
+5. Check both production URLs, then a docs-only push: both projects should show the deployment as skipped/canceled.
+6. Archive `centro-educativo-sbd-cms` on GitHub (Settings → Archive) and delete or keep the local clone (`../centro-educativo-sbd-cms`; its `backups/` were copied to `studio/backups/`).
 
 ## Future features (after step 3)
 

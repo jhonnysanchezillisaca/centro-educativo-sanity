@@ -1,0 +1,11 @@
+{
+  "name": "centro-educativo",
+  "private": true,
+  "description": "Website (web/) and Sanity Studio (studio/) for the Institut Bahá'í in Sabadell. Each app has its own dependencies; there are no npm workspaces.",
+  "scripts": {
+    "install:all": "npm --prefix web ci && npm --prefix studio ci",
+    "dev:web": "npm --prefix web run dev",
+    "dev:studio": "npm --prefix studio run dev",
+    "check": "npm --prefix web run check && npm --prefix studio run check"
+  }
+}

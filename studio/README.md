@@ -1,6 +1,6 @@
 # Centro Educativo SBD Studio
 
-Sanity Studio v6 for the Centro Educativo SBD website. This repository contains only the content-editing Studio; the Next.js frontend is maintained separately.
+Sanity Studio v6 for the Centro Educativo SBD website. It lives in `studio/`; the Next.js website it feeds is in [`../web`](../web).
 
 ## Requirements
 
@@ -63,14 +63,8 @@ See [`docs/presentation-migration.md`](docs/presentation-migration.md) for the f
 
 ## Production deployment
 
-Deploy the current working tree from an authenticated terminal with the Vercel CLI:
-
-```bash
-npx vercel --prod
-```
-
-If prompted, link to the existing Vercel project rather than creating a duplicate. `vercel.json` pins the build to `npm run build` and the output directory to `public/`, and rewrites application routes to `index.html`. Generated output is ignored by Git.
+The Studio's Vercel project builds from this repository with Root Directory `studio` on every push to `main`. Its `ignoreCommand` skips the build when nothing in `studio/` changed since the last successful deployment. `vercel.json` pins the build to `npm run build` and the output directory to `public/`, and rewrites application routes to `index.html`. Generated output is ignored by Git.
 
 ## Roadmap
 
-Planned improvements and their status are tracked in the frontend repo: `../centro-educativo-sanity/docs/roadmap.md`.
+Planned improvements and their status are tracked in [`../docs/roadmap.md`](../docs/roadmap.md).

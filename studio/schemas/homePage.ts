@@ -7,7 +7,7 @@ import {
 } from './locale'
 
 // The numbered fields are kept for data compatibility. Roadmap step 3 replaces
-// them with a reorderable `sections` array (see docs/roadmap.md in the frontend).
+// them with a reorderable `sections` array (see docs/roadmap.md at the repo root).
 const section = (name: string, title: string, description: string) => ({
   name,
   title,
