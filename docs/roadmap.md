@@ -15,7 +15,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done except the `author` decision (see 3c)          |
-| 4    | Visual redesign                                                   | Not started                                         |
+| 4    | Visual redesign                                                   | Mock-ups ready, **owner to choose** (see 4.1)       |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
 Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came first because steps 2 and 3 change the schema and the queries together.
@@ -161,6 +161,16 @@ Also in this step:
 - Optional: give singletons readable fixed IDs (`homePage`, `notification`) by copying and deleting the documents, then query by `_id` instead of `order(_updatedAt desc)[0]`.
 
 ## Step 4: visual redesign
+
+### 4.1 Status
+
+- Logo colours (sampled from `web/public/favicon/android-chrome-512x512.png`): teal `#0090B0`, lime `#A0C008`, gold `#F8B800`. Teal (3.7:1) and lime fail text contrast on white: use darker derived tones for text (e.g. teal `#0A6378`/`#00718A`) and keep lime/gold for fills, rules and markers. A higher-quality logo will be provided by the owner.
+- Mock-ups with real content: `docs/design/mockups/index.html` (open in a browser; the switcher at the bottom changes direction; `#a`, `#b`, `#c` in the URL):
+  - **A · Barri**: editorial; Literata + Source Sans 3; white page, deep teal text, lime markers; the quote on a full-width dark teal band; programmes as an age path with large serif ages.
+  - **B · Estrella**: logo-led; Atkinson Hyperlegible Next; teal header/hero band, programmes on a pale lime band joined by a four-colour line, gold pill buttons.
+  - **C · Quadern**: quiet; Source Serif 4 + IBM Plex Sans labels; centred hero, programmes as list rows, colours only in a thin three-colour rule and small dots.
+- The hero headline in the mock-ups is placeholder copy; on the site it comes from the home page title/subtitle.
+- Next: the owner picks a direction (or a mix), then implement it with `next/font` (self-hosted), tokens in `web/styles/index.css`, and the section components.
 
 Constraints agreed with the owner:
 
