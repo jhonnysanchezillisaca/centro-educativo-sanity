@@ -33,7 +33,7 @@ export default function ContactDetails({ contact, copy }) {
   return (
     <div>
       {name && (
-        <h3 className="mb-2 font-serif text-lg font-semibold leading-snug">
+        <h3 className="mb-2 font-serif text-xl font-semibold leading-snug">
           {name}
         </h3>
       )}

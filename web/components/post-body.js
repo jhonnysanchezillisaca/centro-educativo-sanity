@@ -40,7 +40,7 @@ function RichTextImage({ value }) {
         className="h-auto w-full bg-mist"
       />
       {value.caption && (
-        <figcaption className="mt-2 text-center text-sm text-muted">
+        <figcaption className="mt-2 text-center text-base text-muted">
           {value.caption}
         </figcaption>
       )}

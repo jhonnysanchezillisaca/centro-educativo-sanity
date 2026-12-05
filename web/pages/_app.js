@@ -25,7 +25,7 @@ const SanityVisualEditing = dynamic(
 function MyApp({ Component, pageProps }) {
   return (
     <div
-      className={`${literata.variable} ${sourceSans.variable} font-sans text-[1.125rem] leading-[1.65]`}
+      className={`${literata.variable} ${sourceSans.variable} font-sans text-[1.25rem] leading-[1.6]`}
     >
       <Component {...pageProps} />
       {pageProps.draftMode && <SanityVisualEditing />}

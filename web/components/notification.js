@@ -34,7 +34,7 @@ export default function Notification({ content, url }) {
   return (
     <div className="bg-teal-deep text-white">
       <Container>
-        <p className="py-2 text-center text-[0.95rem]">
+        <p className="py-2.5 text-center text-lg">
           {internal ? (
             <Link href={url} className={className}>
               {text}

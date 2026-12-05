@@ -24,7 +24,7 @@ export default function Alert({ draftMode }) {
   return (
     <div className="bg-gold text-ink">
       <Container>
-        <div className="py-2 text-center text-sm">
+        <div className="py-2 text-center text-base">
           {copy.previewMessage}{' '}
           {showExitLink && (
             <>

@@ -12,9 +12,9 @@ export default function SiteHeader({ availableLocales, menu, siteName }) {
       <Container className="flex flex-wrap items-center gap-x-8 gap-y-3 py-4">
         <Link
           href="/"
-          className="mr-auto flex items-center gap-2.5 font-serif text-xl font-semibold no-underline"
+          className="mr-auto flex items-center gap-2.5 font-serif text-2xl font-semibold no-underline"
         >
-          <Image src="/logo.png" alt="" width={40} height={40} />
+          <Image src="/logo.png" alt="" width={48} height={48} />
           <span>{siteName}</span>
         </Link>
         <SiteMenu items={menu} />

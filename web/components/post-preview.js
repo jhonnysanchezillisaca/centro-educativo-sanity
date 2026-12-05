@@ -28,7 +28,7 @@ export default function PostPreview({
       >
         {title}
       </h3>
-      {excerpt && <p className="text-base leading-relaxed">{excerpt}</p>}
+      {excerpt && <p className="text-lg leading-relaxed">{excerpt}</p>}
     </Link>
   )
 }

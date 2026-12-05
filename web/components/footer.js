@@ -10,7 +10,7 @@ export default function Footer({ settings, siteName }) {
   const contacts = settings?.contacts?.filter(Boolean) ?? []
 
   return (
-    <footer className="mt-24 border-t-4 border-lime bg-mist py-16 text-base">
+    <footer className="mt-24 border-t-4 border-lime bg-mist py-16 text-lg">
       <Container className="grid gap-12 md:grid-cols-[1fr_2.3fr]">
         <div>
           <Image src="/logo.png" alt="" width={56} height={56} />

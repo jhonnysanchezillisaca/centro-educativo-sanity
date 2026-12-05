@@ -28,7 +28,7 @@ export default function HeroImage({ image: source, title }) {
       width={dimensions.width}
       height={dimensions.height}
       preload
-      sizes="(min-width: 1440px) 1440px, 100vw"
+      sizes="(min-width: 1200px) 1152px, 100vw"
       placeholder={blurDataURL ? 'blur' : 'empty'}
       blurDataURL={blurDataURL}
       className="h-auto w-full"

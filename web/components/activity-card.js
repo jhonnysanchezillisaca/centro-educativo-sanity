@@ -36,10 +36,10 @@ export default function ActivityCard({ activity, headingLevel = 3 }) {
         aspect="7/5"
         sizes="(min-width: 768px) 25vw, 50vw"
       />
-      <Heading className="mt-4 mb-1.5 font-serif text-xl leading-snug font-semibold decoration-lime decoration-2 underline-offset-4 group-hover:text-teal group-hover:underline">
+      <Heading className="mt-4 mb-2 font-serif text-[1.375rem] leading-snug font-semibold decoration-lime decoration-2 underline-offset-4 group-hover:text-teal group-hover:underline">
         {activity.title}
       </Heading>
-      {excerpt && <p className="text-base leading-relaxed">{excerpt}</p>}
+      {excerpt && <p className="text-lg leading-relaxed">{excerpt}</p>}
     </Link>
   )
 }

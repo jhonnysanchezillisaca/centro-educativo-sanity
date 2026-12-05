@@ -4,8 +4,10 @@ import Container from './container'
 import HeroImage from './hero-image'
 import { getLocale, getUiCopy } from '../lib/i18n'
 
-// Home page hero: subtitle as eyebrow, title, the site description as lead,
-// and contact buttons from the first contact in "Configuració del web".
+// Home page hero: subtitle as eyebrow and the title on their own full-width
+// lines; below them the site description (lead) next to the contact buttons
+// from the first contact in "Configuració del web"; then the image, aligned
+// with the page edges.
 export default function Intro({ title, subtitle, lead, mainImage, contact }) {
   const copy = getUiCopy(getLocale(useRouter().locale))
   const whatsapp =
@@ -16,46 +18,46 @@ export default function Intro({ title, subtitle, lead, mainImage, contact }) {
 
   return (
     <section>
-      <Container className="grid gap-x-16 gap-y-6 pt-12 pb-10 md:grid-cols-[1.3fr_1fr] md:items-end md:pt-16">
-        <div>
-          {subtitle && (
-            <p className="mb-4 font-semibold text-teal">{subtitle}</p>
-          )}
-          <h1 className="heading-xl">{title}</h1>
-        </div>
-        <div className="space-y-6">
-          {lead && <p className="text-xl">{lead}</p>}
-          {(whatsapp || map) && (
-            <p className="flex flex-wrap gap-3">
-              {whatsapp && (
-                <a
-                  className="btn btn-primary"
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {copy.writeWhatsapp}
-                </a>
-              )}
-              {map && (
-                <a
-                  className="btn"
-                  href={map}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {contact.address
-                    ? `${contact.address} · ${copy.directions}`
-                    : copy.directions}
-                </a>
-              )}
-            </p>
-          )}
-        </div>
+      <Container className="pt-10 pb-10 md:pt-16 md:pb-12">
+        {subtitle && (
+          <p className="mb-4 text-lg font-semibold text-teal">{subtitle}</p>
+        )}
+        <h1 className="heading-xl max-w-5xl">{title}</h1>
+        {(lead || whatsapp || map) && (
+          <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:items-end md:gap-16">
+            {lead && <p className="max-w-3xl text-[1.375rem]">{lead}</p>}
+            {(whatsapp || map) && (
+              <p className="flex flex-wrap gap-3 md:flex-col md:items-start">
+                {whatsapp && (
+                  <a
+                    className="btn btn-primary"
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {copy.writeWhatsapp}
+                  </a>
+                )}
+                {map && (
+                  <a
+                    className="btn"
+                    href={map}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {contact.address
+                      ? `${contact.address} · ${copy.directions}`
+                      : copy.directions}
+                  </a>
+                )}
+              </p>
+            )}
+          </div>
+        )}
       </Container>
-      <div className="mx-auto w-[min(100%-2.5rem,90rem)]">
+      <Container>
         <HeroImage image={mainImage} title={title} />
-      </div>
+      </Container>
     </section>
   )
 }

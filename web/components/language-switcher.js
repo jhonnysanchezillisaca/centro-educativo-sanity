@@ -9,7 +9,7 @@ export default function LanguageSwitcher({ availableLocales = locales }) {
 
   return (
     <nav aria-label={copy.languageSwitcherLabel}>
-      <ul className="flex gap-3 text-sm font-semibold uppercase">
+      <ul className="flex gap-4 text-base font-semibold uppercase">
         {locales.map((locale) => {
           const label = (
             <>
