@@ -118,6 +118,42 @@ export const activitiesQuery = `
   ${layoutFields}
 }`
 
+// One projection per section type (see studio/schemas/sections.ts and
+// components/sections/index.js). Unknown types only return _key/_type and are
+// skipped by the renderer.
+export const sectionsProjection = `[]{
+  _key,
+  _type,
+  "title": title[$locale],
+  _type == "textBlock" => {
+    "content": content[$locale] ${portableTextProjection},
+  },
+  _type == "textWithImage" => {
+    "content": content[$locale] ${portableTextProjection},
+    "image": image ${imageProjection},
+    imagePosition,
+  },
+  _type == "quoteBlock" => {
+    "quote": quote[$locale],
+    attribution,
+  },
+  _type == "activityGrid" => {
+    "activities": activities[]-> {
+      ${activityCardFields}
+    },
+  },
+  _type == "columnsBlock" => {
+    "columns": columns[] {
+      _key,
+      "title": title[$locale],
+      "content": content[$locale] ${portableTextProjection},
+    },
+  },
+  _type == "contactBlock" => {
+    "intro": intro[$locale] ${portableTextProjection},
+  },
+}`
+
 export const homeQuery = `
 *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0] {
   "title": title[$locale],
@@ -137,6 +173,7 @@ export const homeQuery = `
   "section5Title": section5Title[$locale],
   "section5Content": section5Content[$locale] ${portableTextProjection},
   "moreStoriesTitle": moreStoriesTitle[$locale],
+  "sections": sections ${sectionsProjection},
   "availableLocales": availableLocales,
 }`
 

@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {sectionsField} from './sections'
 import {
   availableLocalesField,
   imageField,
@@ -6,20 +7,26 @@ import {
   requiredInPublishedLocales,
 } from './locale'
 
-// The numbered fields are kept for data compatibility. Roadmap step 3 replaces
-// them with a reorderable `sections` array (see docs/roadmap.md at the repo root).
+// Legacy numbered fields (section1…section5, moreStoriesTitle). The
+// `homeSections` migration copies them into `sections`; once a document has
+// sections they are hidden, and roadmap step 3a removes them after checking.
+type HomeDocument = {sections?: unknown[]} | undefined
+const hasSections = ({document}: {document?: unknown}) =>
+  Boolean((document as HomeDocument)?.sections?.length)
+
 const section = (name: string, title: string, description: string) => ({
   name,
   title,
   description,
   options: {collapsible: true, collapsed: true},
+  hidden: hasSections,
 })
 
 const localizedText = (name: string, title: string, fieldset: string) =>
-  defineField({name, title, type: 'localePortableText', fieldset})
+  defineField({name, title, type: 'localePortableText', fieldset, hidden: hasSections})
 
 const localizedTitle = (name: string, title: string, fieldset: string) =>
-  defineField({name, title, type: 'localeString', fieldset})
+  defineField({name, title, type: 'localeString', fieldset, hidden: hasSections})
 
 export const homePage = defineType({
   name: 'homePage',
@@ -63,6 +70,7 @@ export const homePage = defineType({
       ...imageField({name: 'mainImage', title: 'Imatge principal'}),
       fieldset: 'hero',
     },
+    sectionsField,
     localizedTitle('section1Title', 'Títol', 'section1'),
     localizedText('section1Content', 'Text', 'section1'),
     localizedTitle('section2Title', 'Títol', 'section2'),
@@ -73,12 +81,14 @@ export const homePage = defineType({
       type: 'array',
       of: [defineArrayMember({type: 'reference', to: [{type: 'activity'}]})],
       fieldset: 'section2',
+      hidden: hasSections,
     }),
     localizedTitle('section3Title', 'Títol', 'section3'),
     localizedText('section3Content', 'Text', 'section3'),
     {
       ...imageField({name: 'section3Image', title: 'Imatge'}),
       fieldset: 'section3',
+      hidden: hasSections,
     },
     localizedTitle('section4Title', 'Títol', 'section4'),
     localizedText('section4Content', 'Text', 'section4'),

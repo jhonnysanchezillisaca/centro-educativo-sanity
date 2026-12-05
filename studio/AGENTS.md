@@ -29,4 +29,5 @@
 - Editors are non-technical and work in Catalan: write type, field and menu titles and descriptions in Catalan (code and comments stay in English). The Studio UI uses `@sanity/locale-ca-es`.
 - Localized fields that must be filled for each language in `availableLocales` use `rule.custom(requiredInPublishedLocales)` from `schemas/locale.ts`; images use `imageField()` (hotspot + localized `alt`, a warning only).
 - `homePage`, `notification` and `siteSettings` are singletons with fixed IDs in `sanity.config.ts` (the website queries `siteSettings` by `_id`); delete, duplicate and unpublish are disabled for them. Add new singletons to `singletonTypeNames`.
+- Page sections ("blocs") live in `schemas/sections.ts`; `homePage.sections` is an ordered array of them. Keep the set small and each block simple; the website renders them in `../web/components/sections/`.
 - Publishing triggers a webhook to the frontend's `/api/revalidate`; when adding a document type that is rendered, add it to the webhook filter (see the roadmap).

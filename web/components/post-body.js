@@ -48,9 +48,37 @@ function RichTextImage({ value }) {
   )
 }
 
+const emailPattern = /^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/
+
+// Editors sometimes paste a bare email address as a link; treat it as mailto:.
+function normalizeHref(href) {
+  const clean = stegaClean(href || '').trim()
+  if (emailPattern.test(clean)) return `mailto:${clean}`
+  return clean
+}
+
+function RichTextLink({ value, children }) {
+  const href = normalizeHref(value?.href)
+  if (!href) return children
+
+  const external = /^https?:\/\//i.test(href)
+
+  return (
+    <a
+      href={href}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      {children}
+    </a>
+  )
+}
+
 const components = {
   types: {
     image: RichTextImage,
+  },
+  marks: {
+    link: RichTextLink,
   },
 }
 

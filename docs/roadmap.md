@@ -14,7 +14,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | ---- | ----------------------------------------------------------------- | --------------------------------------------------- |
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
-| 3    | Home page as reorderable blocks, generic `page` type, model fixes | Not started                                         |
+| 3    | Home page as reorderable blocks, generic `page` type, model fixes | 3a in progress (see 3a status), 3b/3c not started   |
 | 4    | Visual redesign                                                   | Not started                                         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
@@ -96,7 +96,25 @@ Paths in steps 2–4 are relative to `web/` (website) or `studio/` (Studio).
 
 ## Step 3: home page as blocks, pages, model fixes
 
-Goal: editors can add, remove and reorder home sections; new pages need no code.
+Split into phases that each ship safely on their own:
+
+- **3a** home page sections as blocks (additive, then remove the legacy fields)
+- **3b** generic `page` type using the same blocks
+- **3c** manual ordering, plain-text activity excerpt, `author`, orphan cleanup
+
+### 3a status
+
+Done in code:
+
+- Studio: `schemas/sections.ts` (7 block types, `sectionsField`), `localeText` type, `homePage.sections`. The legacy numbered fields are hidden in the Studio once a document has `sections`.
+- `migrations/homeSections.ts`: builds `sections` from the legacy fields (quote split out of "Missió i visió" into a `quoteBlock`; "Contacte" kept as the second column of a `columnsBlock`). Verified locally by rendering the dry-run output through the real query: same text as the legacy page in both languages.
+- Website: `sectionsProjection` in `lib/queries.js`, `components/sections/*` (renderer in `index.js`), `pages/index.js` renders `sections` when present and `LegacySections` otherwise. Rich-text links: bare email addresses become `mailto:` (the "Contacte" text had one), external links open in a new tab.
+
+Remaining:
+
+1. Deploy, back up, run `npx sanity migrations run homeSections --no-dry-run` from `studio/`, check the live home page in both languages.
+2. Optional, by an editor: once "Configuració del web" is published, replace the "Contacte" column with a `contactBlock` (it reads the contacts from the settings).
+3. Remove the legacy fields: delete them from `schemas/homePage.ts`, add a migration that `unset`s `section1Title` … `section5Content`, `section2Activities`, `section3Image`, `moreStoriesTitle`; delete `LegacySections` and the legacy projections in `homeQuery`.
 
 Block types (keep to this small set; each with a Catalan title, icon and preview):
 

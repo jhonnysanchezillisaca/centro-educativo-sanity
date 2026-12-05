@@ -63,6 +63,18 @@ export const localeString = defineType({
   },
 })
 
+/** Plain multi-line text in both languages (quotes, short descriptions). */
+export const localeText = defineType({
+  name: 'localeText',
+  title: 'Text sense format en dos idiomes',
+  type: 'object',
+  fieldsets: localeFieldsets,
+  fields: [
+    defineField({name: 'ca', title: 'Català', type: 'text', rows: 4, fieldset: 'catalan'}),
+    defineField({name: 'es', title: 'Español', type: 'text', rows: 4, fieldset: 'spanish'}),
+  ],
+})
+
 export const localePortableText = defineType({
   name: 'localePortableText',
   title: 'Text amb format en dos idiomes',
