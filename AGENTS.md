@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Roadmap
+
+- `docs/roadmap.md` is the multi-step improvement plan for this site and the Studio. Read its Status table before larger changes, follow its ground rules (pushing to `main` deploys to production; additive schema changes before migrations), and update it in the same commit as the work.
+
 ## Commands and verification
 
 - Use Node.js 24+ (`.nvmrc`) and npm (`package-lock.json`): `npm ci`, then `npm run dev` for http://localhost:3000.
@@ -11,8 +15,9 @@
 
 - Create `.env.local` from `.env.local.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` configure reads; `NEXT_PUBLIC_SANITY_STUDIO_URL` configures overlays; server-only `SANITY_API_TOKEN` enables draft previews. Never expose the token through `NEXT_PUBLIC_*` variables or browser code.
 - GROQ queries are centralized in `lib/queries.js`. `/` uses `homePage`, `post`, and `notification`; `/posts/[slug]` uses `post`; `/activitats/[slug]` uses the Sanity type `activity` despite the Catalan route.
-- The Sanity Studio is separate from this repository. `schemas/schema.js` is a legacy, incomplete reference; editing it does not deploy changes. The site also requires `homePage`, `activity`, and `notification`, so align changes with the real Studio schema.
-- Pages use ISR with `revalidate: 60`; dynamic routes use `fallback: 'blocking'` and `notFound` for missing documents.
+- The Sanity Studio lives in `../centro-educativo-sbd-cms` (separate repo and Vercel project). Align query changes with its `schemas/`. Image fields store `alt` as `{ca, es}`; the shared image projection resolves `alt[$locale]`.
+- `pages/api/revalidate.js` receives a signed Sanity webhook (`SANITY_REVALIDATE_SECRET`) and regenerates every page in every locale; add new routes to it.
+- Pages use ISR with `revalidate: 60` as a fallback; dynamic routes use `fallback: 'blocking'` and `notFound` for missing documents.
 - Keep authenticated clients and `loadQuery` setup in `lib/sanity.server.js`. Pages combine server snapshots with `useQuery`; `lib/sanity.live.js` is an unauthenticated browser client loaded only for Presentation live updates. Draft Mode uses `perspective: 'drafts'`; normal rendering uses `published`, and both bypass the Sanity API CDN for ISR freshness.
 - `next/image` uses `sanityImageLoader` to request correctly sized images directly from `cdn.sanity.io`. Preserve the asset URL/LQIP projections in `lib/queries.js` and the `key`/`placeholder` behavior in `CoverImage`; changing routes must not briefly reuse the previous post's bitmap.
 

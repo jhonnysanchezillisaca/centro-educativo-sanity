@@ -7,7 +7,7 @@ export default function HeroImage({ image: source, title }) {
 
   const src = urlForImage(source).width(2000).fit('crop').url()
   const blurDataURL = source.asset?.metadata?.lqip
-  const alt = stegaClean(title || '')
+  const alt = stegaClean(source.alt || title || '')
 
   return (
     <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
