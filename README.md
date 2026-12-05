@@ -46,10 +46,10 @@ node --experimental-strip-types scripts/verifyLocalizeContent.ts <export.tar.gz>
 `schemas/index.ts` registers five document types. Their names and fields are part of the frontend's content API and must remain coordinated with its GROQ queries:
 
 - `homePage`: home-page sections and activity references
-- `post`: news rendered at `/posts/[slug]`
+- `post`: "Publicacions" (community life) rendered at `/posts/[slug]`
 - `activity`: activities rendered at `/activitats/[slug]`
-- `notification`: home-page notification
-- `author`: referenced by posts and activities
+- `notification`: site-wide banner with an on/off toggle and optional time window
+- `author`: referenced by posts and activities (not currently rendered)
 
 Migrating from Studio v2 did not change these names or require a Content Lake data migration.
 
@@ -70,3 +70,7 @@ npx vercel --prod
 ```
 
 If prompted, link to the existing Vercel project rather than creating a duplicate. `vercel.json` pins the build to `npm run build` and the output directory to `public/`, and rewrites application routes to `index.html`. Generated output is ignored by Git.
+
+## Roadmap
+
+Planned improvements and their status are tracked in the frontend repo: `../centro-educativo-sanity/docs/roadmap.md`.

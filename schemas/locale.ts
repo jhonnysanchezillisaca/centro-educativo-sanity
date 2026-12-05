@@ -1,21 +1,53 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import type {SanityDocument} from '@sanity/types'
+import type {SanityDocument, ValidationContext} from 'sanity'
 
 export const localeIds = ['ca', 'es'] as const
+export type LocaleId = (typeof localeIds)[number]
 
 export const localeOptions = [
   {title: 'Català', value: 'ca'},
   {title: 'Español', value: 'es'},
 ]
 
+const localeNames: Record<LocaleId, string> = {
+  ca: 'català',
+  es: 'castellà',
+}
+
 const localeFieldsets = [
   {name: 'catalan', title: 'Català', options: {collapsible: true}},
   {name: 'spanish', title: 'Español', options: {collapsible: true}},
 ]
 
+/** Rich text used inside each language of `localePortableText`. */
+const richTextMembers = [
+  defineArrayMember({type: 'block'}),
+  defineArrayMember({
+    type: 'image',
+    title: 'Imatge',
+    options: {hotspot: true},
+    fields: [
+      defineField({
+        name: 'alt',
+        title: 'Descripció de la imatge',
+        description:
+          'Explica breument què es veu a la imatge, per a persones que no la poden veure.',
+        type: 'string',
+        validation: (rule) => rule.warning().required(),
+      }),
+      defineField({
+        name: 'caption',
+        title: 'Peu de foto',
+        description: 'Opcional. Text curt que es mostra sota la imatge.',
+        type: 'string',
+      }),
+    ],
+  }),
+]
+
 export const localeString = defineType({
   name: 'localeString',
-  title: 'Localized string',
+  title: 'Text en dos idiomes',
   type: 'object',
   fieldsets: localeFieldsets,
   fields: [
@@ -25,15 +57,15 @@ export const localeString = defineType({
   preview: {
     select: {ca: 'ca', es: 'es'},
     prepare: ({ca, es}) => ({
-      title: ca || es || 'Empty localized string',
-      subtitle: ca && es ? 'Català · Español' : ca ? 'Català' : es ? 'Español' : 'Empty',
+      title: ca || es || 'Sense text',
+      subtitle: ca && es ? 'Català · Español' : ca ? 'Català' : es ? 'Español' : 'Buit',
     }),
   },
 })
 
 export const localePortableText = defineType({
   name: 'localePortableText',
-  title: 'Localized Portable Text',
+  title: 'Text amb format en dos idiomes',
   type: 'object',
   fieldsets: localeFieldsets,
   fields: [
@@ -41,14 +73,14 @@ export const localePortableText = defineType({
       name: 'ca',
       title: 'Català',
       type: 'array',
-      of: [defineArrayMember({type: 'block'})],
+      of: richTextMembers,
       fieldset: 'catalan',
     }),
     defineField({
       name: 'es',
       title: 'Español',
       type: 'array',
-      of: [defineArrayMember({type: 'block'})],
+      of: richTextMembers,
       fieldset: 'spanish',
     }),
   ],
@@ -56,9 +88,9 @@ export const localePortableText = defineType({
 
 export const availableLocalesField = defineField({
   name: 'availableLocales',
-  title: 'Available languages',
+  title: 'Idiomes publicats',
   description:
-    'Languages that are complete enough to appear on the website. Publishing this document publishes every language together.',
+    'Marca només els idiomes que estiguin complets. Els camps obligatoris de cada idioma marcat s’han d’omplir abans de publicar.',
   type: 'array',
   of: [
     defineArrayMember({
@@ -70,25 +102,106 @@ export const availableLocalesField = defineField({
   validation: (rule) =>
     rule.required().custom((value) => {
       if (!Array.isArray(value) || value.length === 0) {
-        return 'Select at least one available language.'
+        return 'Marca almenys un idioma.'
       }
 
       if (new Set(value).size !== value.length) {
-        return 'Each language can only be selected once.'
+        return 'Cada idioma només es pot marcar una vegada.'
       }
 
       const supportedLocales = new Set<string>(localeIds)
       if (value.some((locale) => !supportedLocales.has(locale as string))) {
-        return 'Select only supported languages.'
+        return 'Marca només idiomes admesos.'
       }
 
       return true
     }),
 })
 
+function publishedLocales(context: ValidationContext): LocaleId[] {
+  const locales = (context.document as {availableLocales?: unknown} | undefined)
+    ?.availableLocales
+  if (!Array.isArray(locales)) return []
+  return localeIds.filter((locale) => locales.includes(locale))
+}
+
+function hasLocalizedValue(value: unknown): boolean {
+  if (typeof value === 'string') return value.trim().length > 0
+  if (Array.isArray(value)) return value.length > 0
+  return false
+}
+
+/**
+ * Custom validator for `localeString` and `localePortableText` fields: every
+ * language marked in `availableLocales` must have content. Use as
+ * `validation: (rule) => rule.custom(requiredInPublishedLocales)`.
+ */
+export function requiredInPublishedLocales(
+  value: Record<string, unknown> | undefined,
+  context: ValidationContext,
+): true | string {
+  const missing = publishedLocales(context).filter(
+    (locale) => !hasLocalizedValue(value?.[locale]),
+  )
+
+  if (missing.length === 0) return true
+
+  return `Falta el text en ${missing.map((locale) => localeNames[locale]).join(' i ')}.`
+}
+
+/**
+ * Image field with hotspot and a localized description (`alt`). The frontend
+ * resolves `alt[$locale]` in its GROQ image projection.
+ */
+export function imageField({
+  name,
+  title,
+  description,
+  required = false,
+}: {
+  name: string
+  title: string
+  description?: string
+  required?: boolean
+}) {
+  return defineField({
+    name,
+    title,
+    description,
+    type: 'image',
+    options: {hotspot: true},
+    fields: [
+      defineField({
+        name: 'alt',
+        title: 'Descripció de la imatge',
+        description:
+          'Explica breument què es veu a la imatge, per a persones que no la poden veure i per als cercadors.',
+        type: 'localeString',
+        // A warning, not an error: missing descriptions never block publishing.
+        validation: (rule) =>
+          rule
+            .custom((value, context) =>
+              requiredInPublishedLocales(
+                value as Record<string, unknown> | undefined,
+                context,
+              ),
+            )
+            .warning(),
+      }),
+    ],
+    validation: (rule) => (required ? rule.required().error('Afegeix una imatge.') : rule),
+  })
+}
+
 export function localizedSlugSource(document: SanityDocument): string {
   const title = document?.title as {ca?: string; es?: string} | undefined
   return title?.ca || title?.es || ''
+}
+
+function languageLabels(availableLocales?: string[]): string {
+  return (availableLocales ?? [])
+    .map((locale) => locale.toUpperCase())
+    .join(' · ')
 }
 
 export function localizedDocumentPreview({withSlug = false} = {}) {
@@ -97,24 +210,20 @@ export function localizedDocumentPreview({withSlug = false} = {}) {
       caTitle: 'title.ca',
       esTitle: 'title.es',
       availableLocales: 'availableLocales',
+      media: 'coverImage',
       ...(withSlug ? {slug: 'slug.current'} : {}),
     },
-    prepare: ({caTitle, esTitle, availableLocales, slug}: {
+    prepare: ({caTitle, esTitle, availableLocales, slug, media}: {
       caTitle?: string
       esTitle?: string
       availableLocales?: string[]
       slug?: string
-    }) => {
-      const languages = (availableLocales ?? [])
-        .map((locale) => (locale === 'ca' ? 'CA' : locale === 'es' ? 'ES' : locale))
-        .join(' · ')
-      const subtitle = [languages, slug].filter(Boolean).join(' · ')
-
-      return {
-        title: caTitle || esTitle || 'Untitled',
-        subtitle,
-      }
-    },
+      media?: unknown
+    }) => ({
+      title: caTitle || esTitle || 'Sense títol',
+      subtitle: [languageLabels(availableLocales), slug].filter(Boolean).join(' · '),
+      media: media as never,
+    }),
   }
 }
 
@@ -124,20 +233,18 @@ export function localizedNotificationPreview() {
       caContent: 'content.ca',
       esContent: 'content.es',
       availableLocales: 'availableLocales',
+      enabled: 'enabled',
     },
-    prepare: ({caContent, esContent, availableLocales}: {
+    prepare: ({caContent, esContent, availableLocales, enabled}: {
       caContent?: string
       esContent?: string
       availableLocales?: string[]
-    }) => {
-      const languages = (availableLocales ?? [])
-        .map((locale) => (locale === 'ca' ? 'CA' : locale === 'es' ? 'ES' : locale))
-        .join(' · ')
-
-      return {
-        title: caContent || esContent || 'Notification',
-        subtitle: languages,
-      }
-    },
+      enabled?: boolean
+    }) => ({
+      title: caContent || esContent || 'Avís',
+      subtitle: [enabled === false ? 'Desactivat' : null, languageLabels(availableLocales)]
+        .filter(Boolean)
+        .join(' · '),
+    }),
   }
 }

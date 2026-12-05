@@ -23,7 +23,7 @@ function localizedTitle(
   locale: 'ca' | 'es',
 ): string {
   const title = locale === 'ca' ? document?.caTitle : document?.esTitle
-  return title || document?.caTitle || document?.esTitle || 'Untitled'
+  return title || document?.caTitle || document?.esTitle || 'Sense títol'
 }
 
 export const presentationResolve: PresentationPluginOptions['resolve'] = {
@@ -137,9 +137,9 @@ export const presentationResolve: PresentationPluginOptions['resolve'] = {
       },
       resolve: (document) => ({
         locations: [
-          ...(hasLocale(document, 'ca') ? [{title: 'Catalan home page', href: '/'}] : []),
+          ...(hasLocale(document, 'ca') ? [{title: 'Pàgina d’inici (català)', href: '/'}] : []),
           ...(hasLocale(document, 'es')
-            ? [{title: 'Spanish home page', href: '/es'}]
+            ? [{title: 'Pàgina d’inici (castellà)', href: '/es'}]
             : []),
         ],
       }),

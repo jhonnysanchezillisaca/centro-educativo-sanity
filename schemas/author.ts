@@ -1,18 +1,20 @@
 import {defineField, defineType} from 'sanity'
 
+// Currently not rendered by the website; see docs/roadmap.md in the frontend repo.
 export const author = defineType({
   name: 'author',
   type: 'document',
-  title: 'Author',
+  title: 'Autor/a',
   fields: [
     defineField({
       name: 'name',
-      title: 'Name',
+      title: 'Nom',
       type: 'string',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'picture',
-      title: 'Picture',
+      title: 'Foto',
       type: 'image',
     }),
   ],
