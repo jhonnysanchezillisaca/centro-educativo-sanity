@@ -132,6 +132,7 @@ Remaining, optional, by an editor: once "Configuració del web" is published, re
 - Activity excerpt is plain text (`localeText`) like the post excerpt; `migrations/activityExcerptToText.ts` converts the data. The website accepts both shapes.
 - Orphan `alert` documents (a 2021 banner from before `notification`) deleted.
 - Authors removed (owner's decision, 2026-12-05): `migrations/removeAuthors.ts` unset the references after the backup `studio/backups/production-20261205-2006.tar.gz`, the two `author` documents were deleted, and the field/type are gone.
+- Presentation fix 2: in Draft Mode every page returned 500 on Vercel (`config.studioUrl must be defined`) because `NEXT_PUBLIC_SANITY_STUDIO_URL` is not set there; `web/lib/config.js` now defaults `studioUrl` to `https://cms.bahaisabadell.org`. Verified with a manually created preview secret: enable → 307 with the draft cookie → pages render in Draft Mode with Visual Editing.
 - Presentation fix: the deployed Studio previewed `http://localhost:3000` because `SANITY_STUDIO_PREVIEW_URL` is not set on Vercel; production builds now default to `https://www.bahaisabadell.org`.
 
 Block types (keep to this small set; each with a Catalan title, icon and preview):

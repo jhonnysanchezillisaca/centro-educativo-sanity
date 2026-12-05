@@ -18,14 +18,14 @@ cp .env.local.example .env.local
 
 Fill in `.env.local`:
 
-| Variable                        | Purpose                                                 |
-| ------------------------------- | ------------------------------------------------------- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID used for content and images           |
-| `NEXT_PUBLIC_SANITY_DATASET`    | Dataset name; defaults to `production`                  |
-| `NEXT_PUBLIC_SANITY_STUDIO_URL` | Studio origin used for Visual Editing overlays          |
-| `NEXT_PUBLIC_SITE_URL`          | Public site origin used for canonical and hreflang URLs |
-| `SANITY_API_TOKEN`              | Server-only read token used for draft previews          |
-| `SANITY_REVALIDATE_SECRET`      | Server-only secret of the Sanity revalidation webhook   |
+| Variable                        | Purpose                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID used for content and images                                                |
+| `NEXT_PUBLIC_SANITY_DATASET`    | Dataset name; defaults to `production`                                                       |
+| `NEXT_PUBLIC_SANITY_STUDIO_URL` | Optional Studio origin for Visual Editing links; defaults to `https://cms.bahaisabadell.org` |
+| `NEXT_PUBLIC_SITE_URL`          | Public site origin used for canonical and hreflang URLs                                      |
+| `SANITY_API_TOKEN`              | Server-only read token used for draft previews                                               |
+| `SANITY_REVALIDATE_SECRET`      | Server-only secret of the Sanity revalidation webhook                                        |
 
 Then start the development server:
 

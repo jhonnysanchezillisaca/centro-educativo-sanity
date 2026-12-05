@@ -13,7 +13,7 @@
 
 ## Sanity and routing
 
-- Create `.env.local` from `.env.local.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` configure reads; `NEXT_PUBLIC_SANITY_STUDIO_URL` configures overlays; server-only `SANITY_API_TOKEN` enables draft previews. Never expose the token through `NEXT_PUBLIC_*` variables or browser code.
+- Create `.env.local` from `.env.local.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` configure reads; `NEXT_PUBLIC_SANITY_STUDIO_URL` optionally overrides the Studio used by overlays (default `https://cms.bahaisabadell.org` in `lib/config.js`; stega throws without one, so Draft Mode returned 500 on Vercel before that default); server-only `SANITY_API_TOKEN` enables draft previews. Never expose the token through `NEXT_PUBLIC_*` variables or browser code.
 - GROQ queries are centralized in `lib/queries.js`. `/` uses `homePage` and `post`; `/posts/[slug]` uses `post`; `/activitats/[slug]` uses the Sanity type `activity` despite the Catalan route. Every page also loads the shared `layoutFields` (`siteSettings` singleton by `_id`, home title fallback, active `notification`) and passes it to `Layout` as `site`; new pages must do the same.
 - Generic pages (`page` type) render at `/[slug]` and `/es/[slug]` via `pages/[slug].js`; fixed routes win, and the Studio refuses reserved slugs (`../studio/schemas/page.ts`). Keep that list in sync when adding top-level routes.
 - The home page renders `homePage.sections` with `components/sections/index.js` (Sanity `_type` → component; each gets `{section, posts, site}`). To add a block type: schema in `../studio/schemas/sections.ts`, a branch in `sectionsProjection` (`lib/queries.js`), a component, and an entry in `sectionComponents`.
