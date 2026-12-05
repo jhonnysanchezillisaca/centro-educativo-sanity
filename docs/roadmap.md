@@ -16,7 +16,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Not started                                         |
 | 4    | Visual redesign                                                   | Not started                                         |
-| 5    | Merge both repos into one, two Vercel projects (done before 2)    | Code done, **Vercel switch-over pending** (see 5.2) |
+| 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
 Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came first because steps 2 and 3 change the schema and the queries together.
 
@@ -88,7 +88,7 @@ Paths in steps 2–4 are relative to `web/` (website) or `studio/` (Studio).
 
 ### 2.3 Content actions (once, after deploying)
 
-1. Back up, then run the migration from `studio/`: `npx sanity migrations run siteSettingsFromHome --no-dry-run` (dry run without the flag). It only creates a draft.
+1. ~~Back up, then run the migration from `studio/`: `npx sanity migrations run siteSettingsFromHome --no-dry-run`~~ (done 2026-12-05 after the backup `studio/backups/production-20261205-1311.tar.gz`; `drafts.siteSettings` exists and validates).
 2. In the Studio, open "Configuració del web", review (especially the WhatsApp switch and the map link), and publish. Until then the site uses the home page title and shows a footer with the name only.
 3. Add `siteSettings` to the revalidation webhook filter (1.3 lists the updated filter).
 4. Optional: set `NEXT_PUBLIC_SITE_URL` in the website's Vercel project to the production origin (canonical URLs and hreflang already depend on it) and submit `/sitemap.xml` in Google Search Console.
@@ -157,12 +157,13 @@ Process: first 2–3 static HTML mock-ups of the home page with real content (sc
 
 The website project already builds from this repository; the Studio project builds from the old `centro-educativo-sbd-cms` repository (branch `master`). Until these settings change, a push of the merged `main` makes the website build fail (no Next.js app at the root), which is harmless: production keeps serving the last good deployment.
 
+1. ~~Website project Root Directory `web`, push, Studio project reconnected~~ (done 2026-12-05). Remaining: steps 5 and 6.
 1. Website project → Settings → Build and Deployment → Root Directory: `web` → Save.
-2. Push the merged `main`. The website builds from `web/`.
-3. Studio project → Settings → Git → disconnect `centro-educativo-sbd-cms`, connect `centro-educativo-sanity`; Production Branch: `main` (was `master`). Settings → Build and Deployment → Root Directory: `studio`. Keep the environment variable `SANITY_STUDIO_PREVIEW_URL`.
-4. Studio project → Deployments → Redeploy the latest `main` commit (or push any change in `studio/`).
-5. Check both production URLs, then a docs-only push: both projects should show the deployment as skipped/canceled.
-6. Archive `centro-educativo-sbd-cms` on GitHub (Settings → Archive) and delete or keep the local clone (`../centro-educativo-sbd-cms`; its `backups/` were copied to `studio/backups/`).
+1. Push the merged `main`. The website builds from `web/`.
+1. Studio project → Settings → Git → disconnect `centro-educativo-sbd-cms`, connect `centro-educativo-sanity`; Production Branch: `main` (was `master`). Settings → Build and Deployment → Root Directory: `studio`. Keep the environment variable `SANITY_STUDIO_PREVIEW_URL`.
+1. Studio project → Deployments → Redeploy the latest `main` commit (or push any change in `studio/`).
+1. Check both production URLs, then a docs-only push: both projects should show the deployment as skipped/canceled.
+1. Archive `centro-educativo-sbd-cms` on GitHub (Settings → Archive) and delete or keep the local clone (`../centro-educativo-sbd-cms`; its `backups/` were copied to `studio/backups/`).
 
 ## Future features (after step 3)
 
