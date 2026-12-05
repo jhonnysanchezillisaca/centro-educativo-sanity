@@ -77,14 +77,17 @@ export default defineConfig({
               context,
             }),
             S.documentTypeListItem('page').title('Pàgines'),
-            S.divider(),
-            S.documentTypeListItem('author').title('Autors/es'),
           ]),
     }),
     presentationTool({
       title: 'Previsualitzar',
       previewUrl: {
-        initial: process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:3000',
+        // The website to preview. SANITY_STUDIO_PREVIEW_URL overrides it (it is
+        // not set on Vercel); otherwise the local site in development and the
+        // live site in production.
+        initial:
+          process.env.SANITY_STUDIO_PREVIEW_URL ||
+          (isDev ? 'http://localhost:3000' : 'https://www.bahaisabadell.org'),
         previewMode: {
           enable: '/api/draft-mode/enable',
           disable: '/api/draft-mode/disable',

@@ -14,7 +14,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | ---- | ----------------------------------------------------------------- | --------------------------------------------------- |
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
-| 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done except the `author` decision (see 3c)          |
+| 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done                                                |
 | 4    | Visual redesign                                                   | Done: A with B's age path and callout (4.2)         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
@@ -100,7 +100,7 @@ Split into phases that each ship safely on their own:
 
 - **3a** home page sections as blocks (additive, then remove the legacy fields)
 - **3b** generic `page` type using the same blocks
-- **3c** manual ordering, plain-text activity excerpt, `author`, orphan cleanup
+- **3c** manual ordering, plain-text activity excerpt, author removal, orphan cleanup
 
 ### 3a status
 
@@ -131,7 +131,8 @@ Remaining, optional, by an editor: once "Configuració del web" is published, re
 - Manual ordering: `@sanity/orderable-document-list` for activities and posts (drag and drop in the Studio lists; new posts go first, new activities last). `migrations/initialOrderRank.ts` sets ranks matching the current site (activities in the home grid order, posts in the current order). The website orders by `orderRank` (documents without a rank last).
 - Activity excerpt is plain text (`localeText`) like the post excerpt; `migrations/activityExcerptToText.ts` converts the data. The website accepts both shapes.
 - Orphan `alert` documents (a 2021 banner from before `notification`) deleted.
-- Open decision for the owner: `author` is still not shown on the website. Either show it on posts or remove the field and type.
+- Authors removed (owner's decision, 2026-12-05): `migrations/removeAuthors.ts` unset the references after the backup `studio/backups/production-20261205-2006.tar.gz`, the two `author` documents were deleted, and the field/type are gone.
+- Presentation fix: the deployed Studio previewed `http://localhost:3000` because `SANITY_STUDIO_PREVIEW_URL` is not set on Vercel; production builds now default to `https://www.bahaisabadell.org`.
 
 Block types (keep to this small set; each with a Catalan title, icon and preview):
 
@@ -157,7 +158,6 @@ Also in this step:
 - Generic `page` type (localized title, slug, `sections`) at `/[slug]` and `/es/[slug]`, with `getStaticPaths`, Presentation route mapping and the revalidate endpoint updated. Use it for e.g. "Inspiració" or "Horaris". Reserve slugs `posts`, `activitats`, `api`, `es`.
 - Manual ordering for activities and posts: `@sanity/orderable-document-list` (`orderRank` field) and order queries by `orderRank`; the migration initializes `orderRank`.
 - Make the activity excerpt plain text like the post excerpt: new `localeText` type (`text` per locale), migration with `pt::text()` / `toPlainText`, then simplify `components/activity-card.js`.
-- Decide on `author`: either render it or remove the field and the type (it is not shown today).
 - Optional: give singletons readable fixed IDs (`homePage`, `notification`) by copying and deleting the documents, then query by `_id` instead of `order(_updatedAt desc)[0]`.
 
 ## Step 4: visual redesign

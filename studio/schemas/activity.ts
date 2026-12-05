@@ -70,13 +70,6 @@ export const activity = defineType({
       description: 'Ara mateix no es mostra al web.',
       type: 'datetime',
     }),
-    defineField({
-      name: 'author',
-      title: 'Autor/a',
-      description: 'Ara mateix no es mostra al web.',
-      type: 'reference',
-      to: [{type: 'author'}],
-    }),
   ],
   preview: localizedDocumentPreview({withSlug: true}),
 })

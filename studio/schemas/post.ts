@@ -59,13 +59,6 @@ export const post = defineType({
         'Opcional. Si s’omple, es mostra a la pàgina de la publicació. L’ordre de la llista es canvia arrossegant a «Publicacions».',
       type: 'datetime',
     }),
-    defineField({
-      name: 'author',
-      title: 'Autor/a',
-      description: 'Ara mateix no es mostra al web.',
-      type: 'reference',
-      to: [{type: 'author'}],
-    }),
   ],
   preview: localizedDocumentPreview({withSlug: true}),
 })

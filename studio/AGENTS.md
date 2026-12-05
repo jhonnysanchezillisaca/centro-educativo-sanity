@@ -15,12 +15,12 @@
 ## Architecture and content contracts
 
 - This is Sanity Studio v6 with React 19 and TypeScript. `sanity.config.ts` is the entrypoint; register every schema in `schemas/index.ts`. The removed `sanity.json` and `part:` APIs were v2-only.
-- The Next.js website in `../web` consumes schema type/field names through GROQ (`../web/lib/queries.js`); change both in the same commit. Preserve `post`, `activity`, `page`, `homePage`, `notification`, `siteSettings`, `contact`, the section block types, and `author`, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
+- The Next.js website in `../web` consumes schema type/field names through GROQ (`../web/lib/queries.js`); change both in the same commit. Preserve `post`, `activity`, `page`, `homePage`, `notification`, `siteSettings`, `contact`, and the section block types, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
 - All environments use project `dlz5307s`, dataset `production`; local edits affect live content. Vision is enabled only in development.
 
 ## Presentation and environments
 
-- `presentation.ts` maps posts, activities, and the home page to frontend routes. `SANITY_STUDIO_PREVIEW_URL` selects the frontend origin and defaults to `http://localhost:3000`.
+- `presentation.ts` maps posts, activities, and the home page to frontend routes. `SANITY_STUDIO_PREVIEW_URL` overrides the previewed website; otherwise it is `http://localhost:3000` in development and `https://www.bahaisabadell.org` in production builds (it is not set on Vercel).
 - The frontend must provide `/api/draft-mode/enable`, `/api/draft-mode/disable`, draft-perspective queries, and Visual Editing. Follow `docs/presentation-migration.md` for the Pages Router implementation and verification checklist. The old `resolveProductionUrl.js` and shared `SANITY_PREVIEW_SECRET` flow are intentionally removed.
 - `SANITY_STUDIO_*` values are embedded in the browser bundle. Never put API tokens or other secrets in them; local env files are ignored.
 

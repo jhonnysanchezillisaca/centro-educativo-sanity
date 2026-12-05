@@ -1,5 +1,4 @@
 import {activity} from './activity'
-import {author} from './author'
 import {homePage} from './homePage'
 import {localePortableText, localeString, localeText} from './locale'
 import {notification} from './notification'
@@ -17,7 +16,6 @@ export const schemaTypes = [
   siteSettings,
   page,
   post,
-  author,
   activity,
   homePage,
   notification,

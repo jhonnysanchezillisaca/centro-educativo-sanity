@@ -19,7 +19,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set `SANITY_STUDIO_PREVIEW_URL` to the frontend origin for each environment. It defaults to `http://localhost:3000` and is public configuration, not a secret.
+`SANITY_STUDIO_PREVIEW_URL` optionally overrides the website that Presentation previews. Without it the Studio uses `http://localhost:3000` in development and `https://www.bahaisabadell.org` in production builds. It is public configuration, not a secret.
 
 ## Commands
 
@@ -49,13 +49,12 @@ node --experimental-strip-types scripts/verifyLocalizeContent.ts <export.tar.gz>
 - `post`: "Publicacions" (community life) rendered at `/posts/[slug]`
 - `activity`: activities rendered at `/activitats/[slug]`
 - `notification`: site-wide banner with an on/off toggle and optional time window
-- `author`: referenced by posts and activities (not currently rendered)
 - `page`: generic page built from section blocks, rendered at `/[slug]` (and `/es/[slug]`)
 - `siteSettings`: singleton "Configuració del web" (fixed ID `siteSettings`): site name, description, sharing image, footer contacts (`contact` objects)
 
 Migrating from Studio v2 did not change these names or require a Content Lake data migration.
 
-The site is bilingual. Catalan and Spanish content is stored together in `localeString` and `localePortableText` fields, while slugs, images, dates, authors, and references remain shared. Each localized document has an `availableLocales` field that controls which language versions are complete enough to display. See [`docs/localization.md`](docs/localization.md) for the content model, migration commands, and Presentation routes.
+The site is bilingual. Catalan and Spanish content is stored together in `localeString` and `localePortableText` fields, while slugs, images, dates, and references remain shared. Each localized document has an `availableLocales` field that controls which language versions are complete enough to display. See [`docs/localization.md`](docs/localization.md) for the content model, migration commands, and Presentation routes.
 
 ## Presentation preview
 
