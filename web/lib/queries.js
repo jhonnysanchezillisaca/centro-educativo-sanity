@@ -58,6 +58,36 @@ const notificationProjection = `{
   "availableLocales": availableLocales,
 }`
 
+const contactProjection = `{
+  _key,
+  "name": name[$locale],
+  "address": address[$locale],
+  mapUrl,
+  email,
+  phone,
+  whatsapp,
+  instagramUrl,
+}`
+
+// Data every page needs for its layout (header, meta tags, footer, banner).
+// `siteSettings` is a singleton with a fixed ID. `homeTitle` is the fallback
+// site name until the settings document is published.
+const layoutFields = `
+  "settings": *[_id == "siteSettings"][0] {
+    "siteName": siteName[$locale],
+    "description": description[$locale],
+    "defaultImage": defaultImage ${imageProjection},
+    "contacts": contacts[] ${contactProjection},
+    "footerNote": footerNote[$locale],
+  },
+  "homeTitle": *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0].title[$locale],
+  "notification": *[${activeNotificationFilter}] | order(_updatedAt desc) [0] ${notificationProjection},
+`
+
+export const layoutQuery = `{
+  ${layoutFields}
+}`
+
 export const indexQuery = `
 *[_type == "post" && $locale in availableLocales] | order(date desc, _updatedAt desc) {
   ${postCardFields}
@@ -73,10 +103,7 @@ export const postQuery = `
   "morePosts": *[_type == "post" && slug.current != $slug && $locale in availableLocales] | order(date desc, _updatedAt desc) [0...2] {
     ${postCardFields}
   },
-  "pageTitle": *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0] {
-    "title": title[$locale]
-  },
-  "notification": *[${activeNotificationFilter}] | order(_updatedAt desc) [0] ${notificationProjection}
+  ${layoutFields}
 }`
 
 export const activitiesQuery = `
@@ -88,15 +115,8 @@ export const activitiesQuery = `
   "moreActivities": *[_type == "activity" && slug.current != $slug && $locale in availableLocales] | order(_updatedAt desc) [0...4] {
     ${activityCardFields}
   },
-  "pageTitle": *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0] {
-    "title": title[$locale]
-  },
-  "notification": *[${activeNotificationFilter}] | order(_updatedAt desc) [0] ${notificationProjection}
+  ${layoutFields}
 }`
-
-export const notificationQuery = `
-*[${activeNotificationFilter}] | order(_updatedAt desc) [0] ${notificationProjection}
-`
 
 export const homeQuery = `
 *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0] {
@@ -133,3 +153,20 @@ export const activitiesSlugsQuery = `
   "availableLocales": availableLocales,
 }
 `
+
+export const sitemapQuery = `{
+  "home": *[_type == "homePage"] | order(_updatedAt desc) [0] {
+    availableLocales,
+    _updatedAt,
+  },
+  "posts": *[_type == "post" && defined(slug.current)] {
+    "slug": slug.current,
+    availableLocales,
+    _updatedAt,
+  },
+  "activities": *[_type == "activity" && defined(slug.current)] {
+    "slug": slug.current,
+    availableLocales,
+    _updatedAt,
+  },
+}`

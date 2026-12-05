@@ -3,7 +3,6 @@ import { toPlainText } from '@portabletext/toolkit'
 import { useRouter } from 'next/router'
 import ActivityCard from '../../components/activity-card'
 import Container from '../../components/container'
-import Header from '../../components/header'
 import Layout from '../../components/layout'
 import PostBody from '../../components/post-body'
 import PostHeader from '../../components/post-header'
@@ -23,7 +22,7 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
 
   if (!data?.activity) return null
 
-  const { activity, moreActivities, pageTitle, notification } = data
+  const { activity, moreActivities, settings, homeTitle, notification } = data
   const description = activity.excerpt
     ? toPlainText(activity.excerpt)
     : activity.subtitle
@@ -33,12 +32,11 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
       availableLocales={activity.availableLocales}
       description={description}
       draftMode={draftMode}
-      notification={notification}
       ogImage={activity.coverImage}
+      site={{ settings, homeTitle, notification }}
       title={activity.title}
     >
       <Container>
-        <Header title={pageTitle?.title} />
         <article>
           <PostHeader title={activity.title} coverImage={activity.coverImage} />
           <div className="mx-auto max-w-2xl">

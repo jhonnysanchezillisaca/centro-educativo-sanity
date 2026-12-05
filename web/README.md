@@ -55,6 +55,7 @@ The frontend expects these Sanity document types:
 - `post`: news/posts, rendered at `/posts/[slug]`
 - `activity`: activities, rendered at `/activitats/[slug]`
 - `notification`: optional site-wide notification
+- `siteSettings`: singleton (`_id == "siteSettings"`) with the site name, description, sharing image and the footer contacts
 - `author`: post author reference
 
 The site serves Catalan at the unprefixed URLs and Spanish under `/es`. Slugs, images, dates, authors, and activity references are shared between languages. Sanity stores localized text in `localeString` and `localePortableText` objects, and every localized document has an `availableLocales` array. The frontend only renders a language listed in that array, so incomplete translations stay private.

@@ -131,6 +131,14 @@ export const presentationResolve: PresentationPluginOptions['resolve'] = {
         ],
       }),
     }),
+    siteSettings: defineLocations({
+      locations: [
+        {title: 'Pàgina d’inici (català)', href: '/'},
+        {title: 'Pàgina d’inici (castellà)', href: '/es'},
+      ],
+      message: 'Aquesta configuració es fa servir a totes les pàgines.',
+      tone: 'positive',
+    }),
     notification: defineLocations({
       select: {
         availableLocales: 'availableLocales',

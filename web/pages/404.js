@@ -3,8 +3,10 @@ import { useRouter } from 'next/router'
 import Container from '../components/container'
 import Layout from '../components/layout'
 import { getLocale, getUiCopy, locales } from '../lib/i18n'
+import { layoutQuery } from '../lib/queries'
+import { loadQuery, loadQueryOptions } from '../lib/sanity.server'
 
-export default function NotFound() {
+export default function NotFound({ site }) {
   const router = useRouter()
   const copy = getUiCopy(getLocale(router.locale))
 
@@ -12,6 +14,7 @@ export default function NotFound() {
     <Layout
       availableLocales={locales}
       description={copy.notFoundDescription}
+      site={site}
       title={copy.notFoundTitle}
     >
       <Container>
@@ -31,4 +34,14 @@ export default function NotFound() {
       </Container>
     </Layout>
   )
+}
+
+export async function getStaticProps({ locale }) {
+  const { data: site } = await loadQuery(
+    layoutQuery,
+    { locale: getLocale(locale) },
+    loadQueryOptions(),
+  )
+
+  return { props: { site }, revalidate: 60 }
 }

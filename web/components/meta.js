@@ -14,12 +14,19 @@ export default function Meta({
   availableLocales = locales,
   description,
   ogImage,
+  siteName,
   title,
 }) {
   const router = useRouter()
   const locale = getLocale(router.locale)
   const copy = getUiCopy(locale)
-  const cleanTitle = stegaClean(title || copy.defaultTitle)
+  const cleanSiteName = stegaClean(siteName || copy.defaultTitle)
+  const cleanTitle = stegaClean(title || cleanSiteName)
+  // "Page · Site", except on pages whose title already is the site name.
+  const documentTitle =
+    cleanTitle === cleanSiteName
+      ? cleanTitle
+      : `${cleanTitle} · ${cleanSiteName}`
   const cleanDescription = stegaClean(description || copy.defaultDescription)
   const socialImage = ogImage
     ? urlForImage(ogImage).width(1200).height(630).fit('crop').url()
@@ -39,7 +46,7 @@ export default function Meta({
 
   return (
     <Head>
-      <title>{cleanTitle}</title>
+      <title>{documentTitle}</title>
       <link
         rel="apple-touch-icon"
         sizes="180x180"
@@ -64,6 +71,8 @@ export default function Meta({
       <meta name="theme-color" content="#000000" />
       <meta name="description" content={cleanDescription} />
       <meta property="og:title" content={cleanTitle} />
+      <meta property="og:site_name" content={cleanSiteName} />
+      <meta property="og:type" content="website" />
       <meta property="og:description" content={cleanDescription} />
       <meta property="og:locale" content={openGraphLocales[locale]} />
       {publishedLocales

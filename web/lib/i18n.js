@@ -43,12 +43,15 @@ export const uiCopy = {
     moreActivities: 'Més activitats',
     notificationExternalLink: '(s’obre en una finestra nova)',
     coverImageFallback: (title) => `Imatge de portada de ${title}`,
-    defaultTitle: 'Centro educativo',
+    defaultTitle: 'Institut Bahá’í',
     defaultDescription: 'Web del Institut Bahá’í al sud de Sabadell',
     notFoundTitle: 'No hem trobat la pàgina',
     notFoundDescription:
       'La pàgina que busques no existeix o encara no està disponible en aquest idioma.',
     goHome: 'Torna a la pàgina principal',
+    contact: 'Contacte',
+    directions: 'Com arribar',
+    opensNewWindow: '(s’obre en una finestra nova)',
   },
   es: {
     skipToContent: 'Salta al contenido',
@@ -61,12 +64,15 @@ export const uiCopy = {
     moreActivities: 'Más actividades',
     notificationExternalLink: '(se abre en una ventana nueva)',
     coverImageFallback: (title) => `Imagen de portada de ${title}`,
-    defaultTitle: 'Centro educativo',
+    defaultTitle: 'Instituto Bahá’í',
     defaultDescription: 'Web del Instituto Bahá’í al sur de Sabadell',
     notFoundTitle: 'No hemos encontrado la página',
     notFoundDescription:
       'La página que buscas no existe o todavía no está disponible en este idioma.',
     goHome: 'Vuelve a la página principal',
+    contact: 'Contacto',
+    directions: 'Cómo llegar',
+    opensNewWindow: '(se abre en una ventana nueva)',
   },
 }
 

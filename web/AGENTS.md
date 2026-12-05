@@ -14,7 +14,8 @@
 ## Sanity and routing
 
 - Create `.env.local` from `.env.local.example`. `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` configure reads; `NEXT_PUBLIC_SANITY_STUDIO_URL` configures overlays; server-only `SANITY_API_TOKEN` enables draft previews. Never expose the token through `NEXT_PUBLIC_*` variables or browser code.
-- GROQ queries are centralized in `lib/queries.js`. `/` uses `homePage`, `post`, and `notification`; `/posts/[slug]` uses `post`; `/activitats/[slug]` uses the Sanity type `activity` despite the Catalan route.
+- GROQ queries are centralized in `lib/queries.js`. `/` uses `homePage` and `post`; `/posts/[slug]` uses `post`; `/activitats/[slug]` uses the Sanity type `activity` despite the Catalan route. Every page also loads the shared `layoutFields` (`siteSettings` singleton by `_id`, home title fallback, active `notification`) and passes it to `Layout` as `site`; new pages must do the same.
+- `/sitemap.xml` and `/robots.txt` are `getServerSideProps` pages; add new routes to `sitemapQuery` and `pages/sitemap.xml.js`.
 - The Sanity Studio lives in `../studio` (separate Vercel project). Change its `schemas/` and these queries in the same commit. Image fields store `alt` as `{ca, es}`; the shared image projection resolves `alt[$locale]`.
 - `pages/api/revalidate.js` receives a signed Sanity webhook (`SANITY_REVALIDATE_SECRET`) and regenerates every page in every locale; add new routes to it.
 - Pages use ISR with `revalidate: 60` as a fallback; dynamic routes use `fallback: 'blocking'` and `notFound` for missing documents.

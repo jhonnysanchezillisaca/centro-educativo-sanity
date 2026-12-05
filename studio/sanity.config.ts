@@ -7,11 +7,18 @@ import {presentationResolve} from './presentation'
 import {schemaTypes} from './schemas'
 import {homePage} from './schemas/homePage'
 import {notification} from './schemas/notification'
+import {siteSettings} from './schemas/siteSettings'
 
 // Singletons: exactly one document each, with fixed IDs.
 const homePageDocumentId = 'dabcdde0-1293-43e4-a9ea-892e548ea541'
 const notificationDocumentId = '5fda0862-368e-4b2e-a663-96e27ac8a0e0'
-const singletonTypeNames = new Set<string>([homePage.name, notification.name])
+// The website queries this one by ID: *[_id == "siteSettings"][0]
+const siteSettingsDocumentId = 'siteSettings'
+const singletonTypeNames = new Set<string>([
+  homePage.name,
+  notification.name,
+  siteSettings.name,
+])
 // Actions editors may use on a singleton. Delete, duplicate and unpublish are
 // removed so the website can never lose its home page or notification.
 const singletonActions = new Set(['publish', 'discardChanges', 'restore'])
@@ -45,6 +52,15 @@ export default defineConfig({
                   .schemaType(notification.name)
                   .documentId(notificationDocumentId)
                   .title('Avís'),
+              ),
+            S.listItem()
+              .title('Configuració del web')
+              .id('site-settings')
+              .child(
+                S.document()
+                  .schemaType(siteSettings.name)
+                  .documentId(siteSettingsDocumentId)
+                  .title('Configuració del web'),
               ),
             S.divider(),
             S.documentTypeListItem('activity').title('Activitats (Què fem)'),

@@ -1,6 +1,5 @@
 import { useQuery } from '@sanity/react-loader'
 import Container from '../../components/container'
-import Header from '../../components/header'
 import Layout from '../../components/layout'
 import MoreStories from '../../components/more-stories'
 import PostBody from '../../components/post-body'
@@ -19,19 +18,18 @@ function PostContent({ draftMode, initial, locale, slug }) {
 
   if (!data?.post) return null
 
-  const { post, morePosts, pageTitle, notification } = data
+  const { post, morePosts, settings, homeTitle, notification } = data
 
   return (
     <Layout
       availableLocales={post.availableLocales}
       description={post.excerpt}
       draftMode={draftMode}
-      notification={notification}
       ogImage={post.coverImage}
+      site={{ settings, homeTitle, notification }}
       title={post.title}
     >
       <Container>
-        <Header title={pageTitle?.title} />
         <article>
           <PostHeader
             title={post.title}

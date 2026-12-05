@@ -13,7 +13,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | Step | Scope                                                             | State                                               |
 | ---- | ----------------------------------------------------------------- | --------------------------------------------------- |
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
-| 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Not started                                         |
+| 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Not started                                         |
 | 4    | Visual redesign                                                   | Not started                                         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Code done, **Vercel switch-over pending** (see 5.2) |
@@ -55,7 +55,7 @@ Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came firs
 4. sanity.io/manage → project `dlz5307s` → API → Webhooks → Create webhook:
    - URL: `https://<production domain>/api/revalidate`
    - Dataset: `production`; Trigger on: Create, Update, Delete
-   - Filter: `_type in ["post", "activity", "homePage", "notification"]`
+   - Filter: `_type in ["post", "activity", "homePage", "notification", "siteSettings"]`
    - Projection: `{_type, "slugs": [before().slug.current, after().slug.current]}`
    - HTTP method: POST; API version: `v2025-02-19`; Drafts: off
    - Secret: the value from step 1
@@ -67,26 +67,32 @@ Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came firs
 - The dataset contains an orphan `alert` document (published + draft) from an old schema type. Delete it when convenient: `npx sanity documents delete 85982ecc-22f5-44c1-9555-e3b7fe8bf436 drafts.85982ecc-22f5-44c1-9555-e3b7fe8bf436` (after a backup).
 - No post has a `date`, so ordering falls back to `_updatedAt` and **editing a post moves it to the top**. The same applies to "more activities". Fixed in step 3 (manual ordering).
 
-## Step 2: site settings, footer, contact details
+## Step 2: site settings, footer, contact details (code done)
 
 Paths in steps 2–4 are relative to `web/` (website) or `studio/` (Studio).
 
-Goal: one place for information that is now hardcoded (`lib/i18n.js` `defaultTitle`/`defaultDescription`) or typed as rich text (the "Contacte" section).
+### 2.1 Studio
 
-Studio:
+- New singleton `siteSettings` ("Configuració del web", fixed document ID `siteSettings`) in `schemas/siteSettings.ts`, in the Studio menu and in Presentation. Groups: General (`siteName`, `description`, `defaultImage`) and Contacte i peu de pàgina (`contacts[]`, `footerNote`).
+- `contact` object (reusable, e.g. for a future `contactBlock`): localized `name` and `address`, `mapUrl`, `email`, `phone`, `whatsapp` (boolean: the phone has WhatsApp), `instagramUrl`. There are two contacts today: the Institut and the Comunitat Bahá'í de Sabadell.
+- Settings are not gated by `availableLocales`: they always show; Catalan is required, Spanish falls back to Catalan in the editor's hands.
+- `migrations/siteSettingsFromHome.ts` creates `drafts.siteSettings` from the home page (title, first sentence of "Qui som", main image) and the contact details that were typed into the "Contacte" section. Idempotent.
 
-- New singleton `siteSettings`, fixed document ID `siteSettings` (use the ID in the structure, like the other singletons; add it to `singletonTypeNames`). Fields: `siteName` (localeString), `description` (localeString), `address` (text), `email`, `phone`, `whatsapp` (phone in international format), `instagramUrl`, `mapUrl`, `defaultImage` (`imageField`), optional `footerNote` (localeString). Use `availableLocalesField` only if needed; settings are always shown.
-- Presentation: map `siteSettings` to `/` and `/es`.
+### 2.2 Website
 
-Website:
+- `lib/queries.js`: shared `layoutFields` (`settings`, `homeTitle` fallback, `notification`) embedded in the post and activity queries and exposed as `layoutQuery` for the home and 404 pages. Replaces the old `pageTitle`/`notificationQuery`.
+- `components/layout.js` takes `site` (`{settings, homeTitle, notification}`), renders the header (`showHeader={false}` on the home page), meta tags and `components/footer.js`. Site name fallback: `settings.siteName` → home title → `lib/i18n.js` `defaultTitle`.
+- `components/meta.js`: `<title>` is "Page · Site" (just the site name on the home page), `og:site_name`, `og:type`; description and sharing image fall back to the settings.
+- `pages/sitemap.xml.js` (all pages per available locale with hreflang alternates) and `pages/robots.txt.js`, rendered on request and CDN-cached for an hour. Origin: `NEXT_PUBLIC_SITE_URL`, else the request host.
+- The 404 page loads the layout data (footer, site name) with `getStaticProps`.
 
-- One shared `layoutProjection` in `lib/queries.js` (`settings`, `notification`) used by every page query, replacing the duplicated `pageTitle`/`notification` sub-queries.
-- `components/footer.js` with address, contact links (`mailto:`, `tel:`, `https://wa.me/<number>`), Instagram, map link. Render from `Layout`.
-- `Meta`/`Header` read `settings.siteName`/`description`/`defaultImage`, with `lib/i18n.js` defaults only as a last fallback.
-- `pages/sitemap.xml.js` (getServerSideProps writing XML, cached) listing `/`, `/es` and every post/activity per available locale; `public/robots.txt` pointing to it. Requires `NEXT_PUBLIC_SITE_URL` (already used for canonicals).
-- Revalidation already covers all pages; no change needed in `pages/api/revalidate.js`, but add `siteSettings` to the webhook filter.
+### 2.3 Content actions (once, after deploying)
 
-Content: an editor copies the contact details into Site settings once (no migration). The "Contacte" home section can stay until step 3 replaces it with a `contactBlock` that reads `siteSettings`.
+1. Back up, then run the migration from `studio/`: `npx sanity migrations run siteSettingsFromHome --no-dry-run` (dry run without the flag). It only creates a draft.
+2. In the Studio, open "Configuració del web", review (especially the WhatsApp switch and the map link), and publish. Until then the site uses the home page title and shows a footer with the name only.
+3. Add `siteSettings` to the revalidation webhook filter (1.3 lists the updated filter).
+4. Optional: set `NEXT_PUBLIC_SITE_URL` in the website's Vercel project to the production origin (canonical URLs and hreflang already depend on it) and submit `/sitemap.xml` in Google Search Console.
+5. The "Contacte" home section duplicates the footer; leave it until step 3 replaces it with a `contactBlock` that reads `siteSettings.contacts`.
 
 ## Step 3: home page as blocks, pages, model fixes
 

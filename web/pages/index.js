@@ -8,14 +8,14 @@ import Layout from '../components/layout'
 import MoreStories from '../components/more-stories'
 import PostBody from '../components/post-body'
 import { getLocale } from '../lib/i18n'
-import { homeQuery, indexQuery, notificationQuery } from '../lib/queries'
+import { homeQuery, indexQuery, layoutQuery } from '../lib/queries'
 import { sanityImageLoader, urlForImage } from '../lib/sanity'
 import { loadQuery, loadQueryOptions } from '../lib/sanity.server'
 
 function IndexContent({
   draftMode,
   initialHome,
-  initialNotification,
+  initialLayout,
   initialPosts,
   locale,
 }) {
@@ -26,8 +26,8 @@ function IndexContent({
   const { data: allPosts } = useQuery(indexQuery, params, {
     initial: initialPosts,
   })
-  const { data: notification } = useQuery(notificationQuery, params, {
-    initial: initialNotification,
+  const { data: site } = useQuery(layoutQuery, params, {
+    initial: initialLayout,
   })
 
   if (!home) return null
@@ -44,8 +44,9 @@ function IndexContent({
       availableLocales={home.availableLocales}
       description={home.subtitle}
       draftMode={draftMode}
-      notification={notification}
       ogImage={home.mainImage}
+      showHeader={false}
+      site={site}
       title={home.title}
     >
       <Container>
@@ -129,10 +130,10 @@ export default function Index(props) {
 export async function getStaticProps({ draftMode = false, locale }) {
   const queryLocale = getLocale(locale)
   const options = loadQueryOptions({ draftMode })
-  const [initialPosts, initialHome, initialNotification] = await Promise.all([
+  const [initialPosts, initialHome, initialLayout] = await Promise.all([
     loadQuery(indexQuery, { locale: queryLocale }, options),
     loadQuery(homeQuery, { locale: queryLocale }, options),
-    loadQuery(notificationQuery, { locale: queryLocale }, options),
+    loadQuery(layoutQuery, { locale: queryLocale }, options),
   ])
 
   if (!initialHome.data) {
@@ -143,7 +144,7 @@ export async function getStaticProps({ draftMode = false, locale }) {
     props: {
       draftMode,
       initialHome,
-      initialNotification,
+      initialLayout,
       initialPosts,
       locale: queryLocale,
     },
