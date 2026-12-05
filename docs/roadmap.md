@@ -14,7 +14,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | ---- | ----------------------------------------------------------------- | --------------------------------------------------- |
 | 1    | Editor quick wins, validation, alt text, instant publishing       | Code done, **deployment actions pending** (see 1.3) |
 | 2    | `siteSettings` singleton, footer, contact as fields, sitemap      | Code done, **content actions pending** (see 2.3)    |
-| 3    | Home page as reorderable blocks, generic `page` type, model fixes | 3a done, 3b/3c not started                          |
+| 3    | Home page as reorderable blocks, generic `page` type, model fixes | 3a, 3b done; 3c not started                         |
 | 4    | Visual redesign                                                   | Not started                                         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
 
@@ -55,7 +55,7 @@ Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came firs
 4. sanity.io/manage → project `dlz5307s` → API → Webhooks → Create webhook:
    - URL: `https://<production domain>/api/revalidate`
    - Dataset: `production`; Trigger on: Create, Update, Delete
-   - Filter: `_type in ["post", "activity", "homePage", "notification", "siteSettings"]`
+   - Filter: `_type in ["post", "activity", "homePage", "notification", "siteSettings", "page"]`
    - Projection: `{_type, "slugs": [before().slug.current, after().slug.current]}`
    - HTTP method: POST; API version: `v2025-02-19`; Drafts: off
    - Secret: the value from step 1
@@ -117,6 +117,14 @@ Done on 2026-12-05:
 3. ESLint now reports unused variables (`no-unused-vars`); it did not before.
 
 Remaining, optional, by an editor: once "Configuració del web" is published, replace the "Contacte" column with a `contactBlock` (it reads the contacts from the settings).
+
+### 3b status (done)
+
+- Studio: `schemas/page.ts` ("Pàgina": localized title, slug, optional description, `sections`), listed as "Pàgines"; slugs that collide with routes are refused (`reservedPageSlugs`). Presentation maps `/:slug` and `/es/:slug`.
+- `siteSettings.menu`: ordered references to pages, rendered in the top bar by `web/components/site-menu.js` (only pages published in the current language).
+- Website: `pages/[slug].js` (`pageQuery`, `pageSlugsQuery`; posts only loaded when the page has a `postGrid`), pages added to `/sitemap.xml` and `pages/api/revalidate.js`.
+- Webhook filter must include `page` (1.3 lists the updated filter).
+- No page exists yet. Suggested first pages for editors: "Inspiració" (quotes and the "why") and "Horaris".
 
 Block types (keep to this small set; each with a Catalan title, icon and preview):
 

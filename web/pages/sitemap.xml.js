@@ -40,11 +40,22 @@ function pageEntries(siteUrl, path, availableLocales, updatedAt) {
   )
 }
 
-function buildSitemap(siteUrl, { home, posts = [], activities = [] }) {
+function buildSitemap(
+  siteUrl,
+  { home, posts = [], activities = [], pages = [] },
+) {
   const entries = [
     ...(home
       ? pageEntries(siteUrl, '/', home.availableLocales, home._updatedAt)
       : []),
+    ...pages.flatMap(({ slug, availableLocales, _updatedAt }) =>
+      pageEntries(
+        siteUrl,
+        `/${encodeURIComponent(slug)}`,
+        availableLocales,
+        _updatedAt,
+      ),
+    ),
     ...activities.flatMap(({ slug, availableLocales, _updatedAt }) =>
       pageEntries(
         siteUrl,

@@ -6,6 +6,7 @@ import Header from './header'
 import LanguageSwitcher from './language-switcher'
 import Meta from './meta'
 import Notification from './notification'
+import SiteMenu from './site-menu'
 import { getLocale, getUiCopy, locales } from '../lib/i18n'
 
 /**
@@ -48,8 +49,11 @@ export default function Layout({
         <Alert draftMode={draftMode} />
         <Notification content={notification?.content} url={notification?.url} />
         <Container>
-          <div className="py-4">
-            <LanguageSwitcher availableLocales={availableLocales} />
+          <div className="flex items-center justify-between gap-4 py-4">
+            <SiteMenu items={settings?.menu} />
+            <div className="ml-auto">
+              <LanguageSwitcher availableLocales={availableLocales} />
+            </div>
           </div>
         </Container>
         <main id="main-content" tabIndex={-1} className="flex-1">

@@ -49,6 +49,14 @@ export const presentationResolve: PresentationPluginOptions['resolve'] = {
       type: 'homePage',
     },
     {
+      route: '/:slug',
+      filter: '_type == "page" && slug.current == $slug',
+    },
+    {
+      route: '/es/:slug',
+      filter: '_type == "page" && slug.current == $slug',
+    },
+    {
       route: '/es',
       type: 'homePage',
     },
@@ -107,6 +115,36 @@ export const presentationResolve: PresentationPluginOptions['resolve'] = {
                     {
                       title: localizedTitle(document, 'es'),
                       href: `/es/activitats/${document.slug}`,
+                    },
+                  ]
+                : []),
+            ]
+          : [],
+      }),
+    }),
+    page: defineLocations({
+      select: {
+        caTitle: 'title.ca',
+        esTitle: 'title.es',
+        availableLocales: 'availableLocales',
+        slug: 'slug.current',
+      },
+      resolve: (document) => ({
+        locations: document?.slug
+          ? [
+              ...(hasLocale(document, 'ca')
+                ? [
+                    {
+                      title: localizedTitle(document, 'ca'),
+                      href: `/${document.slug}`,
+                    },
+                  ]
+                : []),
+              ...(hasLocale(document, 'es')
+                ? [
+                    {
+                      title: localizedTitle(document, 'es'),
+                      href: `/es/${document.slug}`,
                     },
                   ]
                 : []),

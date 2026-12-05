@@ -79,6 +79,7 @@ export const siteSettings = defineType({
   type: 'document',
   groups: [
     {name: 'general', title: 'General', default: true},
+    {name: 'menu', title: 'Menú'},
     {name: 'contact', title: 'Contacte i peu de pàgina'},
   ],
   fields: [
@@ -107,6 +108,16 @@ export const siteSettings = defineType({
       }),
       group: 'general',
     },
+    defineField({
+      name: 'menu',
+      title: 'Menú',
+      description:
+        'Pàgines que es mostren a dalt de tot, en aquest ordre. Només apareixen en els idiomes en què la pàgina està publicada.',
+      type: 'array',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'page'}]})],
+      validation: (rule) => rule.unique(),
+      group: 'menu',
+    }),
     defineField({
       name: 'contacts',
       title: 'Contactes',

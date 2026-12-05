@@ -79,6 +79,12 @@ const layoutFields = `
     "defaultImage": defaultImage ${imageProjection},
     "contacts": contacts[] ${contactProjection},
     "footerNote": footerNote[$locale],
+    "menu": menu[]-> {
+      _id,
+      "title": title[$locale],
+      "slug": slug.current,
+      availableLocales,
+    },
   },
   "homeTitle": *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0].title[$locale],
   "notification": *[${activeNotificationFilter}] | order(_updatedAt desc) [0] ${notificationProjection},
@@ -192,4 +198,37 @@ export const sitemapQuery = `{
     availableLocales,
     _updatedAt,
   },
+  "pages": *[_type == "page" && defined(slug.current)] {
+    "slug": slug.current,
+    availableLocales,
+    _updatedAt,
+  },
 }`
+
+// Generic pages (pages/[slug].js). Posts are only loaded when the page has a
+// postGrid section.
+export const pageQuery = `
+{
+  "page": *[_type == "page" && slug.current == $slug && $locale in availableLocales] | order(_updatedAt desc) [0] {
+    _id,
+    "title": title[$locale],
+    "description": description[$locale],
+    "slug": slug.current,
+    availableLocales,
+    "sections": sections ${sectionsProjection},
+    "posts": select(
+      count(sections[_type == "postGrid"]) > 0 => *[_type == "post" && $locale in availableLocales] | order(date desc, _updatedAt desc) {
+        ${postCardFields}
+      },
+      []
+    ),
+  },
+  ${layoutFields}
+}`
+
+export const pageSlugsQuery = `
+*[_type == "page" && defined(slug.current)] {
+  "slug": slug.current,
+  "availableLocales": availableLocales,
+}
+`

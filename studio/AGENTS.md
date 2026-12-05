@@ -15,7 +15,7 @@
 ## Architecture and content contracts
 
 - This is Sanity Studio v6 with React 19 and TypeScript. `sanity.config.ts` is the entrypoint; register every schema in `schemas/index.ts`. The removed `sanity.json` and `part:` APIs were v2-only.
-- The Next.js website in `../web` consumes schema type/field names through GROQ (`../web/lib/queries.js`); change both in the same commit. Preserve `post`, `activity`, `homePage`, `notification`, `siteSettings`, `contact`, and `author`, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
+- The Next.js website in `../web` consumes schema type/field names through GROQ (`../web/lib/queries.js`); change both in the same commit. Preserve `post`, `activity`, `page`, `homePage`, `notification`, `siteSettings`, `contact`, the section block types, and `author`, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
 - All environments use project `dlz5307s`, dataset `production`; local edits affect live content. Vision is enabled only in development.
 
 ## Presentation and environments

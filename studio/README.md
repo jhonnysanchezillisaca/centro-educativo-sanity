@@ -50,6 +50,7 @@ node --experimental-strip-types scripts/verifyLocalizeContent.ts <export.tar.gz>
 - `activity`: activities rendered at `/activitats/[slug]`
 - `notification`: site-wide banner with an on/off toggle and optional time window
 - `author`: referenced by posts and activities (not currently rendered)
+- `page`: generic page built from section blocks, rendered at `/[slug]` (and `/es/[slug]`)
 - `siteSettings`: singleton "Configuració del web" (fixed ID `siteSettings`): site name, description, sharing image, footer contacts (`contact` objects)
 
 Migrating from Studio v2 did not change these names or require a Content Lake data migration.

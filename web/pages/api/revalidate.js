@@ -21,11 +21,13 @@ export const config = {
 const routePrefixes = {
   post: '/posts',
   activity: '/activitats',
+  page: '',
 }
 
 const pagesQuery = `{
   "post": *[_type == "post" && defined(slug.current)].slug.current,
   "activity": *[_type == "activity" && defined(slug.current)].slug.current,
+  "page": *[_type == "page" && defined(slug.current)].slug.current,
 }`
 
 async function readRawBody(req) {
@@ -49,6 +51,7 @@ function pathsFor(slugsByType, payload) {
   const slugs = {
     post: new Set(slugsByType.post),
     activity: new Set(slugsByType.activity),
+    page: new Set(slugsByType.page),
   }
 
   if (slugs[payload?._type] && Array.isArray(payload.slugs)) {

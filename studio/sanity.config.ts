@@ -65,6 +65,7 @@ export default defineConfig({
             S.divider(),
             S.documentTypeListItem('activity').title('Activitats (Què fem)'),
             S.documentTypeListItem('post').title('Publicacions (Vida comunitària)'),
+            S.documentTypeListItem('page').title('Pàgines'),
             S.divider(),
             S.documentTypeListItem('author').title('Autors/es'),
           ]),
