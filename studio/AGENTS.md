@@ -7,6 +7,7 @@
 ## Commands and verification
 
 - Use npm only; do not reintroduce Yarn or a second lockfile. Commit the generated `package-lock.json` after installing/updating dependencies.
+- `package.json` `overrides` pin patched versions of transitive CLI/build-tool dependencies flagged by `npm audit`/Dependabot (`js-yaml`, `smol-toml` under `@vercel/frameworks`; `tar` under `skills`; `minimatch` under `@oclif/core`; `ws`). After upgrading `sanity`, remove each override whose parent now depends on a patched version, and run `npm audit` and `npm run check`.
 - `npm run dev` (or `npm start`) starts the Studio. Node 22.12+ is required; `.nvmrc` selects Node 24. On macOS, use `CHOKIDAR_USEPOLLING=true npm run dev` if Chokidar 5 crashes with `EMFILE`.
 - `npm run typecheck` runs TypeScript validation. After schema changes also run `npx sanity schema validate` and `npx sanity documents validate -y` (read-only; checks existing content against the new rules). `npm run check` runs typecheck followed by a production build; there is no unit test or lint suite.
 - `npm run build` writes the Vercel bundle to ignored `public/`, not the usual Sanity default `dist/`. Vercel deploys it from Root Directory `studio` on every push to `main` (skipped when `studio/` is unchanged).
