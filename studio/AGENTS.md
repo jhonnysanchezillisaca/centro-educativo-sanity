@@ -20,7 +20,7 @@
 
 ## Presentation and environments
 
-- `presentation.ts` maps posts, activities, and the home page to frontend routes. `SANITY_STUDIO_PREVIEW_URL` overrides the previewed website; otherwise it is `http://localhost:3000` in development and `https://www.bahaisabadell.org` in production builds (it is not set on Vercel).
+- `presentation.ts` maps posts, activities, pages and the home page to frontend routes. The Next Pages Router integration reports Catalan URLs as `/ca/...`, so every route is listed with no prefix, `/ca` and `/es`; the generic `/:slug` routes must stay last. `SANITY_STUDIO_PREVIEW_URL` overrides the previewed website; otherwise it is `http://localhost:3000` in development and `https://www.bahaisabadell.org` in production builds (it is not set on Vercel).
 - The frontend must provide `/api/draft-mode/enable`, `/api/draft-mode/disable`, draft-perspective queries, and Visual Editing. Follow `docs/presentation-migration.md` for the Pages Router implementation and verification checklist. The old `resolveProductionUrl.js` and shared `SANITY_PREVIEW_SECRET` flow are intentionally removed.
 - `SANITY_STUDIO_*` values are embedded in the browser bundle. Never put API tokens or other secrets in them; local env files are ignored.
 

@@ -1,10 +1,7 @@
 import { createClient } from '@sanity/client'
-import { sanityConfig, studioUrl } from './config'
+import { sanityConfig, stegaConfig } from './config'
 
 export const liveClient = createClient({
   ...sanityConfig,
-  stega: {
-    enabled: true,
-    studioUrl,
-  },
+  stega: { ...stegaConfig, enabled: true },
 })

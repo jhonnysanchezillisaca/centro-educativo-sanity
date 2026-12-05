@@ -27,39 +27,26 @@ function localizedTitle(
 }
 
 export const presentationResolve: PresentationPluginOptions['resolve'] = {
+  // Visual Editing (Next Pages Router) reports Catalan URLs with the locale
+  // prefix (/ca/...), while links on the site have none, so both forms are
+  // listed. Order matters: the first matching route wins, so the home pages
+  // and fixed routes come before the generic /:slug page route.
   mainDocuments: defineDocuments([
-    {
-      route: '/posts/:slug',
-      filter: '_type == "post" && slug.current == $slug',
-    },
-    {
-      route: '/es/posts/:slug',
-      filter: '_type == "post" && slug.current == $slug',
-    },
-    {
-      route: '/activitats/:slug',
-      filter: '_type == "activity" && slug.current == $slug',
-    },
-    {
-      route: '/es/activitats/:slug',
-      filter: '_type == "activity" && slug.current == $slug',
-    },
-    {
-      route: '/',
-      type: 'homePage',
-    },
-    {
-      route: '/:slug',
+    ...['/', '/ca', '/es'].map((route) => ({route, type: 'homePage'})),
+    ...['', '/ca', '/es'].flatMap((prefix) => [
+      {
+        route: `${prefix}/posts/:slug`,
+        filter: '_type == "post" && slug.current == $slug',
+      },
+      {
+        route: `${prefix}/activitats/:slug`,
+        filter: '_type == "activity" && slug.current == $slug',
+      },
+    ]),
+    ...['', '/ca', '/es'].map((prefix) => ({
+      route: `${prefix}/:slug`,
       filter: '_type == "page" && slug.current == $slug',
-    },
-    {
-      route: '/es/:slug',
-      filter: '_type == "page" && slug.current == $slug',
-    },
-    {
-      route: '/es',
-      type: 'homePage',
-    },
+    })),
   ]),
   locations: {
     post: defineLocations({

@@ -132,6 +132,7 @@ Remaining, optional, by an editor: once "Configuració del web" is published, re
 - Activity excerpt is plain text (`localeText`) like the post excerpt; `migrations/activityExcerptToText.ts` converts the data. The website accepts both shapes.
 - Orphan `alert` documents (a 2021 banner from before `notification`) deleted.
 - Authors removed (owner's decision, 2026-12-05): `migrations/removeAuthors.ts` unset the references after the backup `studio/backups/production-20261205-2006.tar.gz`, the two `author` documents were deleted, and the field/type are gone.
+- Presentation fix 3: activities were hidden in the preview because stega encoded `availableLocales` (so `includes('ca')` failed); `web/lib/config.js` now excludes machine-readable fields from stega. "Manca un document principal per a /ca/": Visual Editing reports Catalan URLs with the `/ca` prefix; `presentation.ts` lists `/ca` variants and keeps the generic `/:slug` route last (it was matching `/es`).
 - Presentation fix 2: in Draft Mode every page returned 500 on Vercel (`config.studioUrl must be defined`) because `NEXT_PUBLIC_SANITY_STUDIO_URL` is not set there; `web/lib/config.js` now defaults `studioUrl` to `https://cms.bahaisabadell.org`. Verified with a manually created preview secret: enable → 307 with the draft cookie → pages render in Draft Mode with Visual Editing.
 - Presentation fix: the deployed Studio previewed `http://localhost:3000` because `SANITY_STUDIO_PREVIEW_URL` is not set on Vercel; production builds now default to `https://www.bahaisabadell.org`.
 
