@@ -1,0 +1,32 @@
+{
+  "name": "centroeducativosbd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sanity Studio for Centro Educativo SBD",
+  "author": "Jhonny Sánchez <developer@jhonnysanchez.dev>",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity dev",
+    "build": "sanity build public -y",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@sanity/locale-ca-es": "1.0.18",
+    "@sanity/vision": "6.27.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "6.27.0",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

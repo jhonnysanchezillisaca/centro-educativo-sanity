@@ -1,0 +1,76 @@
+# Centro Educativo SBD Studio
+
+Sanity Studio v6 for the Centro Educativo SBD website. This repository contains only the content-editing Studio; the Next.js frontend is maintained separately.
+
+## Requirements
+
+- Node.js 22.12 or newer (`.nvmrc` selects Node 24)
+- npm
+- Sanity credentials with access to project `dlz5307s`
+
+> **Production data:** every workspace uses the `production` dataset, including local development. Editorial changes made locally affect live content.
+
+## Setup
+
+```bash
+nvm use
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Set `SANITY_STUDIO_PREVIEW_URL` to the frontend origin for each environment. It defaults to `http://localhost:3000` and is public configuration, not a secret.
+
+## Commands
+
+```bash
+npm run dev        # Start the Studio development server
+npm start          # Alias for npm run dev
+npm run typecheck  # TypeScript validation
+npm run build      # Build into public/
+npm run check      # Typecheck, then create a production build
+```
+
+There is no unit test suite. Run `npm run check` before deploying changes.
+
+On macOS, Chokidar 5 can exhaust file watchers with `EMFILE: too many open files`. If that occurs, use `CHOKIDAR_USEPOLLING=true npm run dev`; the production build is unaffected.
+
+The initial bilingual content migration is `localizeContent`. Back up the dataset, dry-run it, and then apply it as described in [`docs/localization.md`](docs/localization.md). A local dataset export can be checked without mutations with:
+
+```bash
+node --experimental-strip-types scripts/verifyLocalizeContent.ts <export.tar.gz>
+```
+
+## Content model
+
+`schemas/index.ts` registers five document types. Their names and fields are part of the frontend's content API and must remain coordinated with its GROQ queries:
+
+- `homePage`: home-page sections and activity references
+- `post`: "Publicacions" (community life) rendered at `/posts/[slug]`
+- `activity`: activities rendered at `/activitats/[slug]`
+- `notification`: site-wide banner with an on/off toggle and optional time window
+- `author`: referenced by posts and activities (not currently rendered)
+
+Migrating from Studio v2 did not change these names or require a Content Lake data migration.
+
+The site is bilingual. Catalan and Spanish content is stored together in `localeString` and `localePortableText` fields, while slugs, images, dates, authors, and references remain shared. Each localized document has an `availableLocales` field that controls which language versions are complete enough to display. See [`docs/localization.md`](docs/localization.md) for the content model, migration commands, and Presentation routes.
+
+## Presentation preview
+
+`sanity.config.ts` enables Presentation and `presentation.ts` maps documents to frontend routes. The Studio can be deployed independently, but Presentation requires frontend draft-mode endpoints, draft-perspective queries, and Visual Editing.
+
+See [`docs/presentation-migration.md`](docs/presentation-migration.md) for the frontend-specific implementation and verification checklist. Set `SANITY_STUDIO_PREVIEW_URL` in the deployed Studio environment; do not reuse the removed v2 `SANITY_PREVIEW_SECRET`/`resolveProductionUrl.js` integration.
+
+## Production deployment
+
+Deploy the current working tree from an authenticated terminal with the Vercel CLI:
+
+```bash
+npx vercel --prod
+```
+
+If prompted, link to the existing Vercel project rather than creating a duplicate. `vercel.json` pins the build to `npm run build` and the output directory to `public/`, and rewrites application routes to `index.html`. Generated output is ignored by Git.
+
+## Roadmap
+
+Planned improvements and their status are tracked in the frontend repo: `../centro-educativo-sanity/docs/roadmap.md`.

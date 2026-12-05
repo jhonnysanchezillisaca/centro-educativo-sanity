@@ -1,0 +1,31 @@
+# AGENTS.md
+
+## Roadmap
+
+- The multi-step improvement plan for the Studio and the website lives in the frontend repo: `../centro-educativo-sanity/docs/roadmap.md`. Read its Status table before larger changes and update it with the work.
+
+## Commands and verification
+
+- Use npm only; do not reintroduce Yarn or a second lockfile. Commit the generated `package-lock.json` after installing/updating dependencies.
+- `npm run dev` (or `npm start`) starts the Studio. Node 22.12+ is required; `.nvmrc` selects Node 24. On macOS, use `CHOKIDAR_USEPOLLING=true npm run dev` if Chokidar 5 crashes with `EMFILE`.
+- `npm run typecheck` runs TypeScript validation. After schema changes also run `npx sanity schema validate` and `npx sanity documents validate -y` (read-only; checks existing content against the new rules). `npm run check` runs typecheck followed by a production build; there is no unit test or lint suite.
+- `npm run build` writes the Vercel bundle to ignored `public/`, not the usual Sanity default `dist/`.
+
+## Architecture and content contracts
+
+- This is Sanity Studio v6 with React 19 and TypeScript. `sanity.config.ts` is the entrypoint; register every schema in `schemas/index.ts`. The removed `sanity.json` and `part:` APIs were v2-only.
+- The separate Next.js frontend consumes schema type/field names through GROQ. Preserve `post`, `activity`, `homePage`, `notification`, and `author`, and coordinate schema changes with its queries. Activities use the frontend route `/activitats/[slug]`.
+- All environments use project `dlz5307s`, dataset `production`; local edits affect live content. Vision is enabled only in development.
+
+## Presentation and environments
+
+- `presentation.ts` maps posts, activities, and the home page to frontend routes. `SANITY_STUDIO_PREVIEW_URL` selects the frontend origin and defaults to `http://localhost:3000`.
+- The frontend must provide `/api/draft-mode/enable`, `/api/draft-mode/disable`, draft-perspective queries, and Visual Editing. Follow `docs/presentation-migration.md` for the Pages Router implementation and verification checklist. The old `resolveProductionUrl.js` and shared `SANITY_PREVIEW_SECRET` flow are intentionally removed.
+- `SANITY_STUDIO_*` values are embedded in the browser bundle. Never put API tokens or other secrets in them; local env files are ignored.
+
+## Editor experience
+
+- Editors are non-technical and work in Catalan: write type, field and menu titles and descriptions in Catalan (code and comments stay in English). The Studio UI uses `@sanity/locale-ca-es`.
+- Localized fields that must be filled for each language in `availableLocales` use `rule.custom(requiredInPublishedLocales)` from `schemas/locale.ts`; images use `imageField()` (hotspot + localized `alt`, a warning only).
+- `homePage` and `notification` are singletons with fixed IDs in `sanity.config.ts`; delete, duplicate and unpublish are disabled for them. Add new singletons to `singletonTypeNames`.
+- Publishing triggers a webhook to the frontend's `/api/revalidate`; when adding a document type that is rendered, add it to the webhook filter (see the roadmap).
