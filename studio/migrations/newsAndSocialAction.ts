@@ -199,7 +199,7 @@ async function main() {
       moved.add(item.from)
       console.log(`copy    ${item.from} → ${_id}`)
     }
-    refs.push({_key: item.slug, _type: 'reference', _ref: _id})
+    refs.push({_key: item.slug, _type: 'reference', _ref: _id, _weak: true})
   }
 
   for (const slug of moved) {

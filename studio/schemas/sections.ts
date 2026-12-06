@@ -159,9 +159,12 @@ export const socialActionGrid = defineType({
       description:
         'Tria els elements i arrossega’ls per canviar-ne l’ordre. Només es mostren els publicats en cada idioma.',
       type: 'array',
+      // Weak: items can be added while still unpublished drafts (they appear
+      // on the website once published), and deleting one never blocks.
       of: [
         defineArrayMember({
           type: 'reference',
+          weak: true,
           to: [{type: 'socialAction'}],
         }),
       ],

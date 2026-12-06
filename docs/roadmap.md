@@ -17,7 +17,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done                                                |
 | 4    | Visual redesign                                                   | Done: A with B's age path and callout (4.2)         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
-| 6    | Acció social type and block, posts become news (`/noticies`)      | Code deployed; migration: see 6.3                   |
+| 6    | Acció social type and block, posts become news (`/noticies`)      | Done (migrated 2026-12-06); editor follow-ups (6.3) |
 
 Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came first because steps 2 and 3 change the schema and the queries together.
 
@@ -244,10 +244,10 @@ Feedback: home order Qui som → Activitats educatives → **Acció social i vid
 
 ### 6.3 Content migration
 
-`studio/migrations/newsAndSocialAction.ts` (run with `npx sanity exec … --with-user-token`, dry run by default, `-- --apply` to write; one transaction), after the code deploy:
+Run on 2026-12-06 after the backup `studio/backups/production-20261206-2248.tar.gz`. `studio/migrations/newsAndSocialAction.ts` (run with `npx sanity exec … --with-user-token`, dry run by default, `-- --apply` to write; one transaction), after the code deploy:
 
 - Copies the programme posts to `socialAction` documents with IDs `accio-social-<slug>` (Moments de pau → Espais de pau i meditació; Castellà + Conversa en català merged under two headings into Aprenentatge de llengües), deletes those posts.
-- Creates **drafts** for Classes de guitarra i trobades musicals and Casals (editors complete and publish them; the home block references them weakly, so they appear once published).
+- Creates **drafts** for Classes de guitarra i trobades musicals and Casals (editors complete and publish them; they appear on the website once published). The block's references are weak (`weak: true` in the schema), otherwise the home page could not be published while they are drafts.
 - Gives the remaining post (volunteers call) a `date` and removes its `orderRank`.
 - Home sections: Qui som, Activitats educatives, Acció social (new, with intro), Missió i visió, quote, Col·labora, Últimes notícies (`limit` 3, key `noticies`), Contacte.
 - Menu: «Notícies» → `/noticies` on `siteSettings` and its unpublished draft.
