@@ -4,6 +4,7 @@ import ColumnsSection from './columns-section'
 import ContactSection from './contact-section'
 import PostGridSection from './post-grid-section'
 import QuoteSection from './quote-section'
+import SocialActionGridSection from './social-action-grid-section'
 import TextSection from './text-section'
 import TextWithImageSection from './text-with-image-section'
 
@@ -17,6 +18,7 @@ const sectionComponents = {
   contactBlock: ContactSection,
   postGrid: PostGridSection,
   quoteBlock: QuoteSection,
+  socialActionGrid: SocialActionGridSection,
   textBlock: TextSection,
   textWithImage: TextWithImageSection,
 }

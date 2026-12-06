@@ -22,12 +22,15 @@ const portableTextProjection = `[]{
   }
 }`
 
-// Activities and posts are ordered by hand in the Studio (orderRank from
-// @sanity/orderable-document-list). Documents without a rank go last.
-const manualOrder = `coalesce(orderRank, "~") asc, date desc, _updatedAt desc`
+// Activities and social action items are ordered by hand in the Studio
+// (orderRank from @sanity/orderable-document-list). Documents without a rank
+// go last. News (`post`) is ordered by date, newest first.
+const manualOrder = `coalesce(orderRank, "~") asc, _updatedAt desc`
+const newsOrder = `date desc, _createdAt desc`
 
 const postCardFields = `
   _id,
+  date,
   "title": title[$locale],
   "excerpt": excerpt[$locale],
   "coverImage": coverImage ${imageProjection},
@@ -84,11 +87,18 @@ const layoutFields = `
     "defaultImage": defaultImage ${imageProjection},
     "contacts": contacts[] ${contactProjection},
     "footerNote": footerNote[$locale],
-    "menu": menu[]-> {
-      _id,
-      "title": title[$locale],
-      "slug": slug.current,
-      availableLocales,
+    "menu": menu[] {
+      _type == "reference" => @-> {
+        _id,
+        "title": title[$locale],
+        "slug": slug.current,
+        availableLocales,
+      },
+      _type == "menuLink" => {
+        "_id": _key,
+        "title": title[$locale],
+        link,
+      },
     },
   },
   "homeTitle": *[_type == "homePage" && $locale in availableLocales] | order(_updatedAt desc) [0].title[$locale],
@@ -100,18 +110,25 @@ export const layoutQuery = `{
 }`
 
 export const indexQuery = `
-*[_type == "post" && $locale in availableLocales] | order(${manualOrder}) {
+*[_type == "post" && $locale in availableLocales] | order(${newsOrder}) {
   ${postCardFields}
+}`
+
+export const newsQuery = `
+{
+  "posts": *[_type == "post" && $locale in availableLocales] | order(${newsOrder}) {
+    ${postCardFields}
+  },
+  ${layoutFields}
 }`
 
 export const postQuery = `
 {
   "post": *[_type == "post" && slug.current == $slug && $locale in availableLocales] | order(_updatedAt desc) [0] {
     "content": content[$locale] ${portableTextProjection},
-    date,
     ${postCardFields}
   },
-  "morePosts": *[_type == "post" && slug.current != $slug && $locale in availableLocales] | order(${manualOrder}) [0...2] {
+  "morePosts": *[_type == "post" && slug.current != $slug && $locale in availableLocales] | order(${newsOrder}) [0...3] {
     ${postCardFields}
   },
   ${layoutFields}
@@ -124,6 +141,18 @@ export const activitiesQuery = `
     ${activityCardFields}
   },
   "moreActivities": *[_type == "activity" && slug.current != $slug && $locale in availableLocales] | order(${manualOrder}) [0...4] {
+    ${activityCardFields}
+  },
+  ${layoutFields}
+}`
+
+export const socialActionQuery = `
+{
+  "item": *[_type == "socialAction" && slug.current == $slug && $locale in availableLocales] | order(_updatedAt desc) [0] {
+    "content": content[$locale] ${portableTextProjection},
+    ${activityCardFields}
+  },
+  "moreItems": *[_type == "socialAction" && slug.current != $slug && $locale in availableLocales] | order(${manualOrder}) [0...3] {
     ${activityCardFields}
   },
   ${layoutFields}
@@ -152,6 +181,15 @@ export const sectionsProjection = `[]{
     "activities": activities[]-> {
       ${activityCardFields}
     },
+  },
+  _type == "socialActionGrid" => {
+    "intro": intro[$locale] ${portableTextProjection},
+    "items": items[]-> {
+      ${activityCardFields}
+    },
+  },
+  _type == "postGrid" => {
+    limit,
   },
   _type == "columnsBlock" => {
     "columns": columns[] {
@@ -186,6 +224,13 @@ export const postSlugsQuery = `
 }
 `
 
+export const socialActionSlugsQuery = `
+*[_type == "socialAction" && defined(slug.current)] {
+  "slug": slug.current,
+  "availableLocales": availableLocales,
+}
+`
+
 export const activitiesSlugsQuery = `
 *[_type == "activity" && defined(slug.current)] {
   "slug": slug.current,
@@ -208,9 +253,17 @@ export const sitemapQuery = `{
     availableLocales,
     _updatedAt,
   },
+  "socialActions": *[_type == "socialAction" && defined(slug.current)] {
+    "slug": slug.current,
+    availableLocales,
+    _updatedAt,
+  },
   "pages": *[_type == "page" && defined(slug.current)] {
     "slug": slug.current,
     availableLocales,
+    _updatedAt,
+  },
+  "news": *[_type == "post"] | order(_updatedAt desc) [0] {
     _updatedAt,
   },
 }`
@@ -227,7 +280,7 @@ export const pageQuery = `
     availableLocales,
     "sections": sections ${sectionsProjection},
     "posts": select(
-      count(sections[_type == "postGrid"]) > 0 => *[_type == "post" && $locale in availableLocales] | order(${manualOrder}) {
+      count(sections[_type == "postGrid"]) > 0 => *[_type == "post" && $locale in availableLocales] | order(${newsOrder}) {
         ${postCardFields}
       },
       []

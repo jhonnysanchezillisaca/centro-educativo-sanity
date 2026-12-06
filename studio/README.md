@@ -43,11 +43,12 @@ node --experimental-strip-types scripts/verifyLocalizeContent.ts <export.tar.gz>
 
 ## Content model
 
-`schemas/index.ts` registers five document types. Their names and fields are part of the frontend's content API and must remain coordinated with its GROQ queries:
+`schemas/index.ts` registers these document types. Their names and fields are part of the frontend's content API and must remain coordinated with its GROQ queries:
 
 - `homePage`: home-page sections and activity references
-- `post`: "Publicacions" (community life) rendered at `/posts/[slug]`
-- `activity`: activities rendered at `/activitats/[slug]`
+- `post`: "Notícies" (news, ordered by date) rendered at `/noticies/[slug]`
+- `activity`: "Activitats educatives" rendered at `/activitats/[slug]`
+- `socialAction`: "Acció social" rendered at `/accio-social/[slug]`
 - `notification`: site-wide banner with an on/off toggle and optional time window
 - `page`: generic page built from section blocks, rendered at `/[slug]` (and `/es/[slug]`)
 - `siteSettings`: singleton "Configuració del web" (fixed ID `siteSettings`): site name, description, sharing image, footer contacts (`contact` objects)

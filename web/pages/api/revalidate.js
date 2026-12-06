@@ -19,14 +19,19 @@ export const config = {
 }
 
 const routePrefixes = {
-  post: '/posts',
+  post: '/noticies',
   activity: '/activitats',
+  socialAction: '/accio-social',
   page: '',
 }
+
+// Fixed pages without a document of their own.
+const staticPaths = ['/', '/noticies']
 
 const pagesQuery = `{
   "post": *[_type == "post" && defined(slug.current)].slug.current,
   "activity": *[_type == "activity" && defined(slug.current)].slug.current,
+  "socialAction": *[_type == "socialAction" && defined(slug.current)].slug.current,
   "page": *[_type == "page" && defined(slug.current)].slug.current,
 }`
 
@@ -47,12 +52,17 @@ function parsePayload(body) {
 }
 
 function pathsFor(slugsByType, payload) {
-  const paths = new Set(locales.map((locale) => localizedPath(locale, '/')))
-  const slugs = {
-    post: new Set(slugsByType.post),
-    activity: new Set(slugsByType.activity),
-    page: new Set(slugsByType.page),
-  }
+  const paths = new Set(
+    staticPaths.flatMap((path) =>
+      locales.map((locale) => localizedPath(locale, path)),
+    ),
+  )
+  const slugs = Object.fromEntries(
+    Object.keys(routePrefixes).map((type) => [
+      type,
+      new Set(slugsByType[type]),
+    ]),
+  )
 
   if (slugs[payload?._type] && Array.isArray(payload.slugs)) {
     for (const slug of payload.slugs) {

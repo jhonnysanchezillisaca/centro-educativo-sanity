@@ -8,7 +8,7 @@ import { pageQuery, pageSlugsQuery } from '../lib/queries'
 import { loadQuery, loadQueryOptions, sanityClient } from '../lib/sanity.server'
 
 // Generic pages built from sections (Sanity type `page`), at /<slug> and
-// /es/<slug>. Fixed routes (posts, activitats, sitemap.xml, …) take
+// /es/<slug>. Fixed routes (noticies, activitats, accio-social, sitemap.xml, …) take
 // precedence; the Studio refuses those slugs.
 
 function PageContent({ draftMode, initial, locale, slug }) {

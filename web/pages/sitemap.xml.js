@@ -42,7 +42,7 @@ function pageEntries(siteUrl, path, availableLocales, updatedAt) {
 
 function buildSitemap(
   siteUrl,
-  { home, posts = [], activities = [], pages = [] },
+  { home, news, posts = [], activities = [], socialActions = [], pages = [] },
 ) {
   const entries = [
     ...(home
@@ -64,10 +64,19 @@ function buildSitemap(
         _updatedAt,
       ),
     ),
+    ...socialActions.flatMap(({ slug, availableLocales, _updatedAt }) =>
+      pageEntries(
+        siteUrl,
+        `/accio-social/${encodeURIComponent(slug)}`,
+        availableLocales,
+        _updatedAt,
+      ),
+    ),
+    ...pageEntries(siteUrl, '/noticies', locales, news?._updatedAt),
     ...posts.flatMap(({ slug, availableLocales, _updatedAt }) =>
       pageEntries(
         siteUrl,
-        `/posts/${encodeURIComponent(slug)}`,
+        `/noticies/${encodeURIComponent(slug)}`,
         availableLocales,
         _updatedAt,
       ),

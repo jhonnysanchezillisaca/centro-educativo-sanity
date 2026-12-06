@@ -5,8 +5,14 @@ import SectionTitle from './sections/section-title'
 import { getLocale, getUiCopy } from '../lib/i18n'
 
 // Grid of post previews. `featured`: editorial layout where the first post is
-// large (used on the home page when there are at least 4 posts).
-export default function MoreStories({ title, posts = [], featured = false }) {
+// large (used on the home page when there are at least 4 posts). `title`:
+// false hides the heading (the page already has one), empty uses the default.
+export default function MoreStories({
+  title,
+  posts = [],
+  featured = false,
+  footer,
+}) {
   const router = useRouter()
   const copy = getUiCopy(getLocale(router.locale))
 
@@ -17,7 +23,9 @@ export default function MoreStories({ title, posts = [], featured = false }) {
   return (
     <section className="pb-8">
       <Container>
-        <SectionTitle>{title || copy.morePosts}</SectionTitle>
+        {title !== false && (
+          <SectionTitle>{title || copy.morePosts}</SectionTitle>
+        )}
         <ul className="grid gap-x-8 gap-y-12 md:grid-cols-3">
           {posts.map((post, index) => {
             const large = feature && index === 0
@@ -32,12 +40,14 @@ export default function MoreStories({ title, posts = [], featured = false }) {
                   coverImage={post.coverImage}
                   slug={post.slug}
                   excerpt={post.excerpt}
+                  date={post.date}
                   large={large}
                 />
               </li>
             )
           })}
         </ul>
+        {footer}
       </Container>
     </section>
   )

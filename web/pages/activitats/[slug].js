@@ -1,12 +1,6 @@
 import { useQuery } from '@sanity/react-loader'
 import { useRouter } from 'next/router'
-import ActivityCard, { activityExcerpt } from '../../components/activity-card'
-import Container from '../../components/container'
-import Layout from '../../components/layout'
-import PostBody from '../../components/post-body'
-import PostHeader from '../../components/post-header'
-import SectionSeparator from '../../components/section-separator'
-import SectionTitle from '../../components/sections/section-title'
+import ProgrammePage from '../../components/programme-page'
 import { defaultLocale, getLocale, getUiCopy } from '../../lib/i18n'
 import { activitiesQuery, activitiesSlugsQuery } from '../../lib/queries'
 import {
@@ -23,46 +17,16 @@ function ActivityContent({ draftMode, initial, locale, slug }) {
   if (!data?.activity) return null
 
   const { activity, moreActivities, settings, homeTitle, notification } = data
-  const description = activityExcerpt(activity) || activity.subtitle
 
   return (
-    <Layout
-      availableLocales={activity.availableLocales}
-      description={description}
-      draftMode={draftMode}
-      ogImage={activity.coverImage}
+    <ProgrammePage
+      item={activity}
+      more={moreActivities}
+      moreTitle={copy.moreActivities}
+      basePath="/activitats"
       site={{ settings, homeTitle, notification }}
-      title={activity.title}
-    >
-      <Container>
-        <article>
-          <PostHeader
-            title={activity.title}
-            subtitle={activity.subtitle}
-            coverImage={activity.coverImage}
-          />
-          <div className="max-w-2xl">
-            <PostBody content={activity.content} />
-          </div>
-        </article>
-        {moreActivities.length > 0 && (
-          <>
-            <SectionSeparator />
-            <section>
-              <SectionTitle>{copy.moreActivities}</SectionTitle>
-              <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                {moreActivities.map((relatedActivity) => (
-                  <ActivityCard
-                    key={relatedActivity._id || relatedActivity.slug}
-                    activity={relatedActivity}
-                  />
-                ))}
-              </div>
-            </section>
-          </>
-        )}
-      </Container>
-    </Layout>
+      draftMode={draftMode}
+    />
   )
 }
 

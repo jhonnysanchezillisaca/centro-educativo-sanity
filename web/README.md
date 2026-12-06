@@ -52,8 +52,9 @@ npm run check         # Lint, formatting check, and production build
 The frontend expects these Sanity document types:
 
 - `homePage`: home-page sections and selected activities
-- `post`: news/posts, rendered at `/posts/[slug]`
-- `activity`: activities, rendered at `/activitats/[slug]`
+- `post`: news, listed at `/noticies` and rendered at `/noticies/[slug]` (old `/posts/[slug]` URLs redirect)
+- `activity`: educational activities, rendered at `/activitats/[slug]`
+- `socialAction`: social action and community life, rendered at `/accio-social/[slug]`
 - `notification`: optional site-wide notification
 - `siteSettings`: singleton (`_id == "siteSettings"`) with the site name, description, sharing image and the footer contacts
 

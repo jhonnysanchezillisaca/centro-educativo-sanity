@@ -17,6 +17,7 @@ Living plan for the website (`web/`) and the Sanity Studio (`studio/`) in this r
 | 3    | Home page as reorderable blocks, generic `page` type, model fixes | Done                                                |
 | 4    | Visual redesign                                                   | Done: A with B's age path and callout (4.2)         |
 | 5    | Merge both repos into one, two Vercel projects (done before 2)    | Done (both Vercel projects deploy from `main`)      |
+| 6    | Acció social type and block, posts become news (`/noticies`)      | Code deployed; migration: see 6.3                   |
 
 Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came first because steps 2 and 3 change the schema and the queries together.
 
@@ -33,7 +34,7 @@ Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came firs
 ### 1.1 Studio (`studio/`)
 
 - Catalan Studio UI (`@sanity/locale-ca-es`); editors can switch language from their profile menu.
-- All type, field and menu labels in Catalan with descriptions. Studio menu: Pàgina d'inici, Avís, Activitats (Què fem), Publicacions (Vida comunitària), Autors/es. Type names (`post`, `activity`, …) are unchanged.
+- All type, field and menu labels in Catalan with descriptions. Studio menu at the time: Pàgina d'inici, Avís, Activitats (Què fem), Publicacions (Vida comunitària), Autors/es (see step 6 for the current one). Type names (`post`, `activity`, …) are unchanged.
 - Translation completeness: `requiredInPublishedLocales` (`schemas/locale.ts`) requires each localized field in every language ticked in `availableLocales`. Required: title, slug, cover image, excerpt and content for posts and activities; title for the home page; text for the notification. All 16 existing documents pass.
 - Images: `imageField()` adds a localized `alt` description (a warning, never blocking). Rich text now accepts images with `alt` and `caption` (the frontend already rendered them).
 - Home page: the numbered fields are grouped into collapsible sections that say where each appears (still the same field names, no migration).
@@ -55,7 +56,7 @@ Order agreed with the owner: 1 → 5 → 2 → 3 → 4. The repo merge came firs
 4. sanity.io/manage → project `dlz5307s` → API → Webhooks → Create webhook:
    - URL: `https://<production domain>/api/revalidate`
    - Dataset: `production`; Trigger on: Create, Update, Delete
-   - Filter: `_type in ["post", "activity", "homePage", "notification", "siteSettings", "page"]`
+   - Filter: `_type in ["post", "activity", "socialAction", "homePage", "notification", "siteSettings", "page"]`
    - Projection: `{_type, "slugs": [before().slug.current, after().slug.current]}`
    - HTTP method: POST; API version: `v2025-02-19`; Drafts: off
    - Secret: the value from step 1
@@ -222,7 +223,38 @@ The website project already builds from this repository; the Studio project buil
 1. Check both production URLs, then a docs-only push: both projects should show the deployment as skipped/canceled.
 1. Archive `centro-educativo-sbd-cms` on GitHub (Settings → Archive) and delete or keep the local clone (`../centro-educativo-sbd-cms`; its `backups/` were copied to `studio/backups/`).
 
-## Future features (after step 3)
+## Step 6: Acció social and news (owner feedback, 2026-12-06)
+
+Feedback: home order Qui som → Activitats educatives → **Acció social i vida comunitària** (intro + Classes de guitarra i trobades musicals, Grup de dones, Aprenentatge de llengües, Espais de pau i meditació, Festivals de famílies, Casals) → Missió i visió → Col·labora → Contacte. Most posts were these programmes rather than news. Owner's decisions: merge the two language posts into "Aprenentatge de llengües"; "Suport a l'estudi" and "Col·loquis" also go to Acció social; the agent writes the section intro; news gets both a menu link and a home block.
+
+### 6.1 Studio
+
+- New document type `socialAction` ("Acció social", `schemas/socialAction.ts`): like `activity` without `ages`; manual order (`orderRank`); route `/accio-social/:slug`.
+- New block `socialActionGrid` (title, `intro` rich text, ordered `items` references).
+- `post` is now "Notícia": `date` is required (defaults to now), ordered by date; `orderRank` removed. `postGrid` ("Notícies") has an optional `limit` (with a limit, the block links to `/noticies`).
+- Menu accepts `menuLink` objects (text + link) besides pages.
+- Studio list: Activitats educatives, Acció social, Notícies. Reserved page slugs: `accio-social`, `noticies`. Presentation routes for `/noticies` and `/accio-social` (helper `slugLocations`).
+
+### 6.2 Website
+
+- `/accio-social/[slug]` (shared `components/programme-page.js` with activities), `/noticies` (all news, newest first) and `/noticies/[slug]` (moved from `/posts/[slug]`).
+- `next.config.js` redirects (308): the moved post slugs to their Acció social item, any other `/posts/:slug` to `/noticies/:slug`, `/posts` to `/noticies`.
+- `components/sections/social-action-grid-section.js` (title and intro side by side, then 3-column cards); `post-grid-section.js` honours `limit`; news cards show the date; the menu renders `menuLink`s.
+- Sitemap and `/api/revalidate` include `/accio-social/*`, `/noticies` and `/noticies/*`. The webhook filter in 1.3 now includes `socialAction`.
+
+### 6.3 Content migration
+
+`studio/migrations/newsAndSocialAction.ts` (run with `npx sanity exec … --with-user-token`, dry run by default, `-- --apply` to write; one transaction), after the code deploy:
+
+- Copies the programme posts to `socialAction` documents with IDs `accio-social-<slug>` (Moments de pau → Espais de pau i meditació; Castellà + Conversa en català merged under two headings into Aprenentatge de llengües), deletes those posts.
+- Creates **drafts** for Classes de guitarra i trobades musicals and Casals (editors complete and publish them; the home block references them weakly, so they appear once published).
+- Gives the remaining post (volunteers call) a `date` and removes its `orderRank`.
+- Home sections: Qui som, Activitats educatives, Acció social (new, with intro), Missió i visió, quote, Col·labora, Últimes notícies (`limit` 3, key `noticies`), Contacte.
+- Menu: «Notícies» → `/noticies` on `siteSettings` and its unpublished draft.
+
+Editor follow-ups: complete Guitarra and Casals; the Col·labora text still says «Segueix llegint a la propera secció…», which no longer fits the new order.
+
+## Future features
 
 - Schedules on activities: structured `schedule[]` (weekday, start/end time, place, age range) shown on cards and activity pages.
 - Events: `event` type (dates, place, linked activity), a list on the home page and an `.ics` link.

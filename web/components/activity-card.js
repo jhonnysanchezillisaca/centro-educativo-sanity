@@ -9,8 +9,13 @@ export function activityExcerpt(activity) {
   return activity?.excerpt ? toPlainText(activity.excerpt) : ''
 }
 
-// Whole card is one link: image, title and excerpt.
-export default function ActivityCard({ activity, headingLevel = 3 }) {
+// Whole card is one link: image, title and excerpt. Used for activities
+// (/activitats) and social action items (basePath "/accio-social").
+export default function ActivityCard({
+  activity,
+  basePath = '/activitats',
+  headingLevel = 3,
+}) {
   const locale = getLocale(useRouter().locale)
 
   if (
@@ -26,7 +31,7 @@ export default function ActivityCard({ activity, headingLevel = 3 }) {
 
   return (
     <Link
-      href={`/activitats/${activity.slug}`}
+      href={`${basePath}/${activity.slug}`}
       className="group block no-underline"
     >
       <CoverImage
