@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic'
 import { Literata, Source_Sans_3 } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
 import '../styles/index.css'
 
 // Self-hosted at build time by next/font (no request to Google at runtime).
@@ -29,6 +30,7 @@ function MyApp({ Component, pageProps }) {
     >
       <Component {...pageProps} />
       {pageProps.draftMode && <SanityVisualEditing />}
+      <Analytics />
     </div>
   )
 }
